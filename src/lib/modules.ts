@@ -26,6 +26,7 @@ export const MODULE_REGISTRY = [
       { href: '/customers',      label: 'Customers', labelFr: 'Clients', labelAr: 'العملاء',         permission: 'view_customers' },
       { href: '/invoices',       label: 'Invoices',  labelFr: 'Factures', labelAr: 'الفواتير',        permission: 'view_invoices' },
       { href: '/calendar',       label: 'Calendar',  labelFr: 'Calendrier', labelAr: 'التقويم',      permission: 'view_calendar' },
+      { href: '/my-calendar',    label: 'My Calendar', labelFr: 'Mon calendrier', labelAr: 'تقويمي' },
       { href: '/manager/events', label: 'My Events', labelFr: 'Mes événements', labelAr: 'مناسباتي',  anyPermission: ['update_flow_status', 'manage_event_materials', 'check_event_materials'] },
     ],
     builtIn: true,

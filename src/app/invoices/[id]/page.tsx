@@ -15,6 +15,7 @@ import { useToast } from '@/app/components/Toast';
 import Modal from '@/app/components/Modal';
 import SendWhatsAppButton from '@/app/components/SendWhatsAppButton';
 import SendEmailButton from '@/app/components/SendEmailButton';
+import UblExportButton from '@/app/components/UblExportButton';
 import { btnFilled, btnOutline, Field, FormInput, FormTextarea } from '@/app/components/FormPrimitives';
 import { DEFAULT_LAYOUT, resolveLayout, docFontFamily } from '@/lib/documentLayout';
 import { formatMoney } from '@/lib/money';
@@ -97,6 +98,7 @@ export default function InvoicePage() {
           {canCredit && <button onClick={() => setCreditOpen(true)} className={btnOutline}>{ti.creditNoteAction}</button>}
           <SendEmailButton endpoint={`/api/invoices/${id}/send-email`} />
           <SendWhatsAppButton endpoint={`/api/invoices/${id}/send-whatsapp`} defaultPhone={b.phone || ''} />
+          <UblExportButton href={`/api/invoices/${id}/ubl`} />
           <button onClick={() => window.print()} className={btnFilled}>{ti.print}</button>
         </div>
       </div>

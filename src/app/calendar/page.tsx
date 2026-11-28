@@ -2,25 +2,10 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { format } from '@/lib/dateFormat';
-import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, addMonths, subMonths, isSameMonth, isSameDay, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
 import Link from 'next/link';
 import { useT, useCurrency } from '@/lib/LanguageContext';
-
-const EVENT_TYPE_COLORS: Record<string, { bg: string; border: string; text: string; dot: string }> = {
-  wedding:    { bg: 'var(--google-red-light)', border: '#d93025', text: '#b31412', dot: '#d93025' },
-  corporate:  { bg: 'var(--google-blue-light)', border: '#1a73e8', text: '#1557b0', dot: '#1a73e8' },
-  birthday:   { bg: 'var(--google-yellow-light)', border: '#f9ab00', text: '#b06000', dot: '#f9ab00' },
-  gala:       { bg: '#f3e8fd', border: '#9334e6', text: '#6e1ca3', dot: '#9334e6' },
-  conference: { bg: 'var(--google-green-light)', border: '#1e8e3e', text: '#0d652d', dot: '#1e8e3e' },
-  buffet:     { bg: '#fde8f0', border: '#e52592', text: '#a50e4c', dot: '#e52592' },
-  other:      { bg: 'var(--google-bg)', border: '#5f6368', text: '#3c4043', dot: '#5f6368' },
-};
-
-function Spinner() {
-  return (
-    <div className="w-9 h-9 rounded-full border-[3px] border-g-border border-t-google-blue animate-spin" />
-  );
-}
+import MonthCalendar, { CalendarLegend, calendarRange, eventTypeColor } from '@/app/components/MonthCalendar';
 
 export default function CalendarPage() {
   const t = useT();
@@ -30,12 +15,7 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
 
-  const monthStart = startOfMonth(currentDate);
-  const monthEnd = endOfMonth(currentDate);
-  const calStart = startOfWeek(monthStart, { weekStartsOn: 1 });
-  const calEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
-  const rangeFrom = calStart.toISOString();
-  const rangeTo = calEnd.toISOString();
+  const { from: rangeFrom, to: rangeTo } = calendarRange(currentDate);
 
   // Only load the events visible in the current grid. Old results stay on screen
   // while the next month loads; stale responses are ignored.
@@ -51,19 +31,10 @@ export default function CalendarPage() {
 
   const closeModal = useCallback(() => setSelectedOrder(null), []);
 
-  const ordersOnDay = (day: Date) =>
-    orders.filter((o: any) => o.event?.eventDate && isSameDay(parseISO(o.event.eventDate), day));
-
-  const days: Date[] = [];
-  let d = calStart;
-  while (d <= calEnd) {
-    days.push(d);
-    d = addDays(d, 1);
-  }
-
-  const today = new Date();
-  const weekDayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const usedTypes = [...new Set(orders.map((o: any) => o.eventType).filter(Boolean))];
+  const items = orders
+    .filter((o: any) => o.event?.eventDate)
+    .map((o: any) => ({ _id: String(o._id), date: parseISO(o.event.eventDate), label: o.clientName, type: o.eventType }));
+  const usedTypes = [...new Set(orders.map((o: any) => o.eventType).filter(Boolean))] as string[];
 
   return (
     <div className="max-w-[1100px] mx-auto px-6 py-8">
@@ -75,104 +46,17 @@ export default function CalendarPage() {
             {t.calendar?.syncLink || 'Sync to Google Calendar'}
           </Link>
         </div>
-        {usedTypes.length > 0 && (
-          <div className="flex flex-wrap gap-2 items-center">
-            {usedTypes.map((type: string) => {
-              const c = EVENT_TYPE_COLORS[type] || EVENT_TYPE_COLORS.other;
-              return (
-                <span key={type} className="inline-flex items-center gap-1 rounded-full py-0.5 px-2.5 text-xs font-medium" style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text }}>
-                  <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: c.dot }} />
-                  {t.eventTypes?.[type] || type}
-                </span>
-              );
-            })}
-          </div>
-        )}
+        <CalendarLegend types={usedTypes} t={t} />
       </div>
 
-      <div className="flex items-center gap-3 mb-5">
-        <button onClick={() => setCurrentDate(d => subMonths(d, 1))} className="w-9 h-9 rounded-full border border-g-border bg-g-surface cursor-pointer text-g-text-2 flex items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
-        </button>
-        <h2 className="text-xl font-medium text-g-text m-0 min-w-[180px] text-center">
-          {format(currentDate, 'MMMM yyyy')}
-        </h2>
-        <button onClick={() => setCurrentDate(d => addMonths(d, 1))} className="w-9 h-9 rounded-full border border-g-border bg-g-surface cursor-pointer text-g-text-2 flex items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" /></svg>
-        </button>
-        <button onClick={() => setCurrentDate(new Date())} className="ms-1 py-1.5 px-3.5 rounded-full border border-g-border bg-g-surface cursor-pointer text-[13px] text-g-text-2 font-medium">
-          {t.calendar?.today || 'Today'}
-        </button>
-      </div>
-
-      <div className="bg-g-surface rounded-2xl border border-g-border shadow-google-1 overflow-hidden">
-        <div className="grid border-b border-g-border" style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
-          {weekDayLabels.map(label => (
-            <div key={label} className="min-w-0 py-2.5 text-center text-xs font-medium text-g-text-2 uppercase tracking-wide">
-              {label}
-            </div>
-          ))}
-        </div>
-
-        {loading ? (
-          <div className="flex justify-center items-center h-[300px]"><Spinner /></div>
-        ) : (
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
-            {days.map((day, idx) => {
-              const dayOrders = ordersOnDay(day);
-              const isCurrentMonth = isSameMonth(day, currentDate);
-              const isToday = isSameDay(day, today);
-              const col = idx % 7;
-              const isLastRow = idx >= days.length - 7;
-
-              return (
-                <div
-                  key={day.toISOString()}
-                  className="min-h-[110px] min-w-0 overflow-hidden"
-                  style={{
-                    padding: '8px 6px 6px',
-                    borderRight: col < 6 ? '1px solid var(--google-border)' : 'none',
-                    borderBottom: !isLastRow ? '1px solid var(--google-border)' : 'none',
-                    background: isCurrentMonth ? 'var(--google-surface)' : 'var(--google-bg)',
-                  }}
-                >
-                  <div className="mb-1 flex justify-end">
-                    <span
-                      className="w-[26px] h-[26px] flex items-center justify-center rounded-full text-[13px]"
-                      style={{
-                        background: isToday ? '#1a73e8' : 'transparent',
-                        color: isToday ? '#fff' : isCurrentMonth ? 'var(--google-text-primary)' : 'var(--google-text-tertiary)',
-                        fontWeight: isToday ? 500 : 400,
-                      }}
-                    >
-                      {format(day, 'd')}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    {dayOrders.slice(0, 3).map((o: any) => {
-                      const type = o.eventType || 'other';
-                      const c = EVENT_TYPE_COLORS[type] || EVENT_TYPE_COLORS.other;
-                      return (
-                        <button
-                          key={o._id}
-                          onClick={() => setSelectedOrder(o)}
-                          className="block w-full text-start rounded py-0.5 px-1.5 text-[11px] cursor-pointer font-medium overflow-hidden text-ellipsis whitespace-nowrap border"
-                          style={{ background: c.bg, borderColor: c.border, color: c.text }}
-                        >
-                          {o.clientName || '—'}
-                        </button>
-                      );
-                    })}
-                    {dayOrders.length > 3 && (
-                      <span className="text-[11px] text-g-text-2 ps-1.5">+{dayOrders.length - 3} more</span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <MonthCalendar
+        items={items}
+        loading={loading}
+        currentDate={currentDate}
+        onMonthChange={setCurrentDate}
+        onSelect={id => setSelectedOrder(orders.find((o: any) => String(o._id) === id) || null)}
+        t={t}
+      />
 
       {selectedOrder && (
         <OrderModal order={selectedOrder} onClose={closeModal} t={t} currency={currency} />
@@ -184,7 +68,7 @@ export default function CalendarPage() {
 function OrderModal({ order, onClose, t, currency }: { order: any; onClose: () => void; t: any; currency: string }) {
   const ev = order.event;
   const type = order.eventType || 'other';
-  const c = EVENT_TYPE_COLORS[type] || EVENT_TYPE_COLORS.other;
+  const c = eventTypeColor(type);
 
   // Drives the enter/exit animation: mount hidden, then slide in; on close, slide out before unmounting.
   const [visible, setVisible] = useState(false);

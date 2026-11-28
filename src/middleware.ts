@@ -79,6 +79,8 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
       pathname.startsWith('/settings/roles') ||
       pathname.startsWith('/settings/permissions') ||
       pathname.startsWith('/settings/modules') ||
+      pathname.startsWith('/settings/company') ||
+      pathname.startsWith('/settings/document-layout') ||
       pathname.startsWith('/admin') ||
       pathname.startsWith('/api/admin')
     ) {
@@ -89,8 +91,16 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
       if (!permissions.manage_catalog) return forbidden(request);
     }
 
-    if (pathname.startsWith('/settings/event-types')) {
+    if (
+      pathname.startsWith('/settings/event-types') ||
+      pathname.startsWith('/settings/travel-regions') ||
+      pathname.startsWith('/settings/staff-roles')
+    ) {
       if (!permissions.manage_event_types) return forbidden(request);
+    }
+
+    if (pathname.startsWith('/settings/data-management')) {
+      if (!permissions.manage_data) return forbidden(request);
     }
 
     if (pathname.startsWith('/settings/order-statuses')) {

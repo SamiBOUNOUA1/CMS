@@ -5,7 +5,7 @@ import { connectDB } from '@/lib/mongodb';
 import { Order, Payment } from '@/lib/models';
 import { logActivity } from '@/lib/activityLogger';
 import { requirePermission } from '@/lib/requireAuth';
-import { applyStatusEventTrigger, canAutoConfirm } from '@/lib/orderStatus';
+import { applyStatusEventTrigger, canAutoConfirm, syncEventStatus } from '@/lib/orderStatus';
 import { serverError } from '@/lib/logger';
 import { getOrderPayableTotal, syncPaymentState } from '@/lib/invoicing';
 import { notify, orderTeam, orderLink, statusLabel, financeUsers } from '@/lib/notifications';
@@ -74,6 +74,7 @@ async function POST_(request: NextRequest, { params }: { params: Record<string, 
     // totalPaid already reflects this new payment, so no need to re-query payments.
     // This also persists the status change above.
     await syncPaymentState(order, totalPaid);
+    if (autoConfirmed) await syncEventStatus(order);
 
     const userId = auth.userId;
     await logActivity({

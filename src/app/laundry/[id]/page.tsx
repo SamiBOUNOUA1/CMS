@@ -56,6 +56,11 @@ function genTempId() {
   return Math.random().toString(36).slice(2);
 }
 
+function orderLabel(o: any): string {
+  if (!o?.clientName) return '';
+  return `${o.clientName}${o.eventDate ? ` — ${new Date(o.eventDate).toLocaleDateString()}` : ''}`;
+}
+
 export default function LaundryBatchPage({ params }: { params: { id: string } }) {
   const t = useT();
   const router = useRouter();
@@ -72,7 +77,12 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
     items: [] as any[],
   });
   const [inventoryItems, setInventoryItems] = useState<any[]>([]);
-  const [orders, setOrders] = useState<any[]>([]);
+  // Linked-order autocomplete: orders are searched server-side, never loaded in full.
+  const [orderQuery, setOrderQuery] = useState('');
+  const [selectedOrderLabel, setSelectedOrderLabel] = useState('');
+  const [orderResults, setOrderResults] = useState<any[]>([]);
+  const [showOrderResults, setShowOrderResults] = useState(false);
+  const [orderSearching, setOrderSearching] = useState(false);
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [company, setCompany] = useState<any>(null);
   const [loading, setLoading] = useState(!isNew);
@@ -90,12 +100,43 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
     setTimeout(() => setToast(''), 3500);
   }
 
-  useEffect(() => {
+  useEffect(() => {
     fetch('/api/inventory/items?laundryEligible=true').then(r => r.ok ? r.json() : { items: [] }).then((d: any) => setInventoryItems(d.items ?? []));
-    fetch('/api/orders').then(r => r.ok ? r.json() : { orders: [] }).then((d: any) => setOrders(d.orders ?? []));
     fetch('/api/inventory/suppliers?supplierType=services&isActive=true').then(r => r.ok ? r.json() : { suppliers: [] }).then((d: any) => setSuppliers(d.suppliers ?? []));
     fetch('/api/settings/company').then(r => r.ok ? r.json() : null).then((d: any) => d?.settings && setCompany(d.settings));
   }, []);
+
+  // Debounced order search while the dropdown is open (empty query → most recent orders).
+  useEffect(() => {
+    if (!showOrderResults) return;
+    let cancelled = false;
+    const q = orderQuery.trim();
+    const timer = setTimeout(() => {
+      setOrderSearching(true);
+      const qs = new URLSearchParams({ limit: '10' });
+      if (q) qs.set('search', q);
+      fetch(`/api/orders?${qs}`)
+        .then(r => r.ok ? r.json() : { orders: [] })
+        .then((d: any) => { if (!cancelled) setOrderResults(d.orders ?? []); })
+        .catch(() => { if (!cancelled) setOrderResults([]); })
+        .finally(() => { if (!cancelled) setOrderSearching(false); });
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [orderQuery, showOrderResults]);
+
+  function selectOrder(o: any) {
+    const label = orderLabel(o);
+    setForm(f => ({ ...f, order: o._id }));
+    setSelectedOrderLabel(label);
+    setOrderQuery(label);
+    setShowOrderResults(false);
+  }
+
+  function clearOrder() {
+    setForm(f => ({ ...f, order: '' }));
+    setSelectedOrderLabel('');
+    setOrderQuery('');
+  }
 
   const loadBatch = useCallback(() => {
     if (isNew) return;
@@ -105,6 +146,9 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
       .then((d: any) => {
         if (!d) { showToast(td.loadFailed); return; }
         setBatch(d.batch);
+        const label = orderLabel(d.batch.order);
+        setSelectedOrderLabel(label);
+        setOrderQuery(label);
         setForm({
           date: d.batch.date ? d.batch.date.slice(0, 10) : '',
           order: d.batch.order?._id ?? '',
@@ -240,9 +284,7 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
     const items = (batch.items ?? []);
     const totalQty = items.reduce((s: number, it: any) => s + (Number(it.quantitySent) || 0), 0);
     const batchDate = batch.date ? new Date(batch.date).toLocaleDateString() : tk.none;
-    const orderLabel = batch.order?.clientName
-      ? `${batch.order.clientName}${batch.order.eventDate ? ` — ${new Date(batch.order.eventDate).toLocaleDateString()}` : ''}`
-      : tk.none;
+    const ticketOrderLabel = orderLabel(batch.order) || tk.none;
     const supplierLabel = batch.cleaningSupplier?.name ?? tk.none;
 
     const rows = items.map((it: any) => `
@@ -290,7 +332,7 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
   </div>
   <div class="meta">
     <div class="field"><div class="k">${esc(tk.date)}</div><div class="v">${esc(batchDate)}</div></div>
-    <div class="field"><div class="k">${esc(tk.order)}</div><div class="v">${esc(orderLabel)}</div></div>
+    <div class="field"><div class="k">${esc(tk.order)}</div><div class="v">${esc(ticketOrderLabel)}</div></div>
     <div class="field"><div class="k">${esc(tk.supplier)}</div><div class="v">${esc(supplierLabel)}</div></div>
   </div>
   <table>
@@ -531,19 +573,86 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
           </div>
           <div>
             <label style={labelStyle}>{td.fields.order}</label>
-            <select
-              value={form.order}
-              onChange={e => setForm(f => ({ ...f, order: e.target.value }))}
-              disabled={!editing && !isNew}
-              style={(!editing && !isNew) ? disabledInputStyle : inputStyle}
-            >
-              <option value="">{td.fields.noOrder}</option>
-              {orders.map((o: any) => (
-                <option key={o._id} value={o._id}>
-                  {o.clientName} — {o.eventDate ? new Date(o.eventDate).toLocaleDateString() : ''}
-                </option>
-              ))}
-            </select>
+            {(!editing && !isNew) ? (
+              <input
+                type="text"
+                value={selectedOrderLabel || td.fields.noOrder}
+                disabled
+                style={disabledInputStyle}
+              />
+            ) : (
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="text"
+                  value={orderQuery}
+                  placeholder={td.fields.orderSearchPlaceholder}
+                  autoComplete="off"
+                  onChange={e => {
+                    setOrderQuery(e.target.value);
+                    setShowOrderResults(true);
+                    // Typing over a chosen order unlinks it until a new one is picked.
+                    if (form.order) { setForm(f => ({ ...f, order: '' })); setSelectedOrderLabel(''); }
+                  }}
+                  onFocus={() => setShowOrderResults(true)}
+                  onBlur={() => setTimeout(() => {
+                    setShowOrderResults(false);
+                    // Don't leave free text that looks linked but isn't.
+                    setOrderQuery(q => (form.order ? q : ''));
+                  }, 150)}
+                  onKeyDown={e => { if (e.key === 'Escape') setShowOrderResults(false); }}
+                  style={{ ...inputStyle, paddingInlineEnd: form.order ? 34 : 12 }}
+                />
+                {form.order && (
+                  <button
+                    type="button"
+                    onClick={clearOrder}
+                    title={td.fields.clearOrder}
+                    aria-label={td.fields.clearOrder}
+                    style={{
+                      position: 'absolute', insetInlineEnd: 6, top: '50%', transform: 'translateY(-50%)',
+                      background: 'none', border: 'none', cursor: 'pointer', padding: 4,
+                      color: 'var(--google-text-tertiary)', fontSize: 16, lineHeight: 1,
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+                {showOrderResults && (
+                  <div style={{
+                    position: 'absolute', top: '100%', insetInlineStart: 0, insetInlineEnd: 0, zIndex: 100,
+                    marginTop: 4, background: 'var(--google-surface)', border: '1px solid var(--google-border)',
+                    borderRadius: 8, boxShadow: '0 2px 6px rgba(60,64,67,.25)', maxHeight: 280, overflowY: 'auto',
+                  }}>
+                    {orderResults.length === 0 ? (
+                      <div style={{ padding: '10px 14px', fontSize: 13, color: 'var(--google-text-secondary)' }}>
+                        {orderSearching ? td.fields.orderSearching : td.fields.orderNoResults}
+                      </div>
+                    ) : (
+                      orderResults.map((o: any) => (
+                        <button
+                          key={o._id}
+                          type="button"
+                          onMouseDown={e => { e.preventDefault(); selectOrder(o); }}
+                          style={{
+                            display: 'block', width: '100%', textAlign: 'start', padding: '9px 14px',
+                            border: 'none', borderBottom: '1px solid var(--google-border)',
+                            background: o._id === form.order ? 'var(--google-blue-light)' : 'transparent',
+                            cursor: 'pointer', fontFamily: 'Roboto, sans-serif',
+                          }}
+                          onMouseEnter={e => { if (o._id !== form.order) e.currentTarget.style.background = 'var(--google-bg)'; }}
+                          onMouseLeave={e => { if (o._id !== form.order) e.currentTarget.style.background = 'transparent'; }}
+                        >
+                          <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--google-text-primary)' }}>{o.clientName}</div>
+                          <div style={{ fontSize: 12, color: 'var(--google-text-secondary)' }}>
+                            {[o.eventType, o.eventDate ? new Date(o.eventDate).toLocaleDateString() : ''].filter(Boolean).join(' · ')}
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div>
             <label style={labelStyle}>{td.fields.cleaningSupplier}</label>

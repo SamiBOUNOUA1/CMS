@@ -9,6 +9,7 @@ import { getEnabledModules, getTenantLicense } from '@/lib/license';
 import { runAsSystem, runWithTenant } from '@/lib/tenantContext';
 import { appBaseUrl } from '@/lib/passwordReset';
 import { buildCalendar, FeedEvent } from '@/lib/ical';
+import { LIVE_ORDER_FILTER } from '@/lib/deadStatus';
 
 export type FeedScope = 'all' | 'mine';
 export const FEED_SCOPES: FeedScope[] = ['all', 'mine'];
@@ -82,7 +83,7 @@ export async function renderFeed(request: NextRequest, { feed, user, tenantName 
     ? { $or: [{ 'assignees.user': feed.user }, { assignedManager: feed.user }], eventDate: { $gte: from, $lte: to } }
     : { eventDate: { $gte: from, $lte: to } };
 
-  const orders = await Order.find({ ...orderFilter, event: { $ne: null } })
+  const orders = await Order.find({ ...orderFilter, ...LIVE_ORDER_FILTER, event: { $ne: null } })
     .select('clientName clientPhone eventType guestCount tableCount notes eventLocation startTime eventDate event updatedAt')
     .lean();
 

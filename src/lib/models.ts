@@ -887,6 +887,8 @@ const companySettingsSchema = new Schema(
     invoicePrefix:       { type: String, default: 'FA', trim: true },
     creditNotePrefix:    { type: String, default: 'AV', trim: true },
     numberIncludesYear:  { type: Boolean, default: true },
+    // Shows the status stepper on the order detail page.
+    orderStepperEnabled: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

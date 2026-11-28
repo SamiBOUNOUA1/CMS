@@ -9,12 +9,11 @@ import { evaluateLicense } from '@/lib/license';
 import { buildVars, configProblem, fillTemplate, getTemplate, isValidEmail, sendEmail } from '@/lib/email';
 import { logError } from '@/lib/logger';
 import { runNotificationJobs } from '@/lib/jobs/notifications';
+import { DEAD_STATUS } from '@/lib/deadStatus';
 
 const DAY = 24 * 60 * 60 * 1000;
 // If the job misses a day (outage), it still catches up for this many days.
 const CATCH_UP_DAYS = 2;
-// Order statuses that mean the event won't happen. Status names are tenant-configured.
-const DEAD_STATUS = /cancel|annul|lost|perdu|reject|refus|declin/i;
 
 type ReminderType = 'deposit' | 'guestCount' | 'thankYou';
 
