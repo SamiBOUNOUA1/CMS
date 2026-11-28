@@ -20,8 +20,11 @@ import { formatMoneyOrDash } from '@/lib/money';
 import { SkeletonDetail } from '@/app/components/Skeleton';
 import { GroupIcon, PlaceIcon, RestaurantIcon, TagIcon } from '@/app/components/Icons';
 import InvoiceStatusBadge from '@/app/components/InvoiceStatusBadge';
+import OrderStatusStepper from '@/app/components/OrderStatusStepper';
 import IssueInvoiceModal from '@/app/components/IssueInvoiceModal';
+import UblExportButton from '@/app/components/UblExportButton';
 import { computeVatBreakdown, totalsFromBreakdown } from '@/lib/vat';
+import { isDeadStatus } from '@/lib/deadStatus';
 
 const EVENT_TYPE_ICONS = {
   wedding: '💍', corporate: '🏢', birthday: '🎂',
@@ -62,6 +65,9 @@ export default function OrderDetailPage() {
   const [payableTotal, setPayableTotal] = useState(null);
   const [issueOpen, setIssueOpen] = useState(false);
   const [statuses, setStatuses] = useState([]);
+  const [stepperEnabled, setStepperEnabled] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState(null);
+  const [changingStatus, setChangingStatus] = useState(false);
   const [eventTypeConfigs, setEventTypeConfigs] = useState([]);
   const [products, setProducts] = useState([]);
   const [staffRolesConfig, setStaffRolesConfig] = useState([]);
@@ -126,6 +132,8 @@ export default function OrderDetailPage() {
       setQuotes(data.quotes || []);
       setInvoices(data.invoices || []);
       setPayableTotal(typeof data.payableTotal === 'number' ? data.payableTotal : null);
+      setStatuses(data.statuses || []);
+      setStepperEnabled(data.stepperEnabled === true);
       setPayments(paymentsData.payments || []);
       setEditForm({
         clientName: data.order.clientName, clientEmail: data.order.clientEmail,
@@ -135,7 +143,6 @@ export default function OrderDetailPage() {
         tableCount: data.order.tableCount || '', startTime: data.order.startTime || '',
         eventLocation: data.order.eventLocation || '',
         notes: data.order.notes || '', externalNotes: data.order.externalNotes || '',
-        status: data.order.status,
       });
       setOrderLineGroups(data.order.lineGroups?.length ? data.order.lineGroups : [defaultLineGroup()]);
       setOrderStaff(data.order.staffAssignments || []);
@@ -147,7 +154,6 @@ export default function OrderDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    fetch('/api/settings/order-statuses').then(r => r.json()).then(d => setStatuses(d.statuses || []));
     fetch('/api/event-type-configs').then(r => r.json()).then(d => setEventTypeConfigs((d.configs || []).filter(c => c.isActive)));
     fetch('/api/products').then(r => r.json()).then(d => setProducts((d.products || []).filter(p => p.isActive !== false)));
     fetch('/api/settings/staff-roles').then(r => r.json()).then(d => setStaffRolesConfig(d.roles || []));
@@ -170,8 +176,19 @@ export default function OrderDetailPage() {
       if (!res.ok) throw new Error();
       const data = await res.json();
       setOrder(data.order); setQuotes(data.quotes || []);
+      // Completing an order can auto-record a payment for the outstanding balance.
+      if (newStatus === 'completed') {
+        fetch(`/api/orders/${id}/payments`).then(r => r.ok ? r.json() : null).then(d => { if (d) setPayments(d.payments || []); }).catch(() => {});
+      }
       showNotification(td.statusUpdated);
     } catch { showNotification(td.statusUpdateFailed, 'error'); }
+  };
+
+  const confirmStatusChange = async () => {
+    setChangingStatus(true);
+    await handleStatusChange(pendingStatus);
+    setChangingStatus(false);
+    setPendingStatus(null);
   };
 
   const handleSaveOrder = async () => {
@@ -308,9 +325,34 @@ export default function OrderDetailPage() {
   };
   const psc = paymentStatusColors[order.paymentStatus] || paymentStatusColors['unpaid'];
   const cardCls = 'bg-g-surface rounded-2xl border border-g-border shadow-google-1 mb-6 overflow-hidden';
+  const showStepper = stepperEnabled && statuses.length > 0;
+  const pendingConfig = pendingStatus ? statusMap[pendingStatus] : null;
+  const removesEvent = !!pendingStatus && !!order.event && isDeadStatus(pendingStatus) && !isDeadStatus(order.status);
+  // What the server will do on top of changing the status, so the user knows before confirming.
+  const statusChangeNotes = pendingStatus ? [
+    removesEvent && td.stepper.removesEventNote,
+    pendingStatus === 'completed' && remainingAmount > 0 && td.stepper.autoPaymentNote(formatCurrency(remainingAmount, currency)),
+    pendingConfig?.triggerEvent && !order.event && td.stepper.createsEventNote,
+    order.status === 'completed' && td.stepper.reopenNote,
+  ].filter(Boolean) : [];
 
   return (
     <div className="max-w-[900px] mx-auto px-4 py-5 sm:px-6 sm:py-8">
+      <ConfirmDialog
+        open={!!pendingStatus}
+        title={td.stepper.confirmTitle}
+        body={<>
+          {td.stepper.confirmBody(sc?.label || order.status, pendingConfig?.label || pendingStatus)}
+          {statusChangeNotes.map(note => <span key={note} className="block mt-2 font-medium text-g-text">{note}</span>)}
+        </>}
+        cancelLabel={td.stepper.cancel}
+        confirmLabel={td.stepper.confirm}
+        danger={pendingStatus === 'cancelled' || removesEvent}
+        busy={changingStatus}
+        onCancel={() => { if (!changingStatus) setPendingStatus(null); }}
+        onConfirm={confirmStatusChange}
+      />
+
       <ConfirmDialog
         open={!!deleteQuoteId}
         title={td.deleteQuoteDialog.title}
@@ -381,6 +423,8 @@ export default function OrderDetailPage() {
       {/* Back + flow link */}
       <div className="flex items-center justify-between mb-5 gap-3 flex-wrap">
         <Link href="/orders" className="text-[13px] text-google-blue no-underline inline-flex items-center gap-1">← {td.back}</Link>
+        <div className="flex items-center gap-2 flex-wrap">
+        <UblExportButton href={`/api/orders/${id}/ubl`} buttonStyle={{ padding: '8px 16px', fontSize: 13 }} />
         {(perms.manage_flow_templates || perms.update_flow_status) && (
           <Link href={`/orders/${id}/flow`} className="inline-flex items-center gap-1.5 py-2 px-4 bg-g-surface border border-g-border rounded-lg no-underline text-[13px] text-g-text font-medium">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" className="text-g-text-2">
@@ -389,6 +433,7 @@ export default function OrderDetailPage() {
             {t.orderFlow.title}
           </Link>
         )}
+        </div>
       </div>
 
       {/* Order header: always visible above the tabs */}
@@ -404,8 +449,13 @@ export default function OrderDetailPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {perms.edit_orders ? (
-              <select value={order.status} onChange={e => handleStatusChange(e.target.value)}
+            {perms.edit_orders && !showStepper ? (
+              <select value={order.status} onChange={e => {
+                  // Removing the event must be confirmed, even without the stepper.
+                  const next = e.target.value;
+                  if (order.event && isDeadStatus(next) && !isDeadStatus(order.status)) setPendingStatus(next);
+                  else handleStatusChange(next);
+                }}
                 className="border-none rounded-full py-1.5 px-3.5 text-[13px] font-medium cursor-pointer outline-none appearance-none"
                 style={{ background: statusBg, color: statusFg }}>
                 {statuses.map(s => <option key={s.name} value={s.name}>{s.label}</option>)}
@@ -419,6 +469,18 @@ export default function OrderDetailPage() {
           </div>
         </div>
       </div>
+
+      {showStepper && (
+        <div className={`${cardCls} !mb-4 py-3 px-4 sm:py-4 sm:px-6`}>
+          <OrderStatusStepper
+            statuses={statuses}
+            current={order.status}
+            canEdit={!!perms.edit_orders}
+            onSelect={setPendingStatus}
+            labels={td.stepper}
+          />
+        </div>
+      )}
 
       {/* Section tabs */}
       <div role="tablist" className="flex gap-1 mb-6 border-b border-g-border overflow-x-auto" style={{ scrollbarWidth: 'none' }}>

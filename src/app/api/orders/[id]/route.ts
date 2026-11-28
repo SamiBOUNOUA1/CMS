@@ -7,7 +7,7 @@ import { getOrderPayableTotal, syncPaymentState } from '@/lib/invoicing';
 import { logActivity } from '@/lib/activityLogger';
 import { getAuth, requirePermission } from '@/lib/requireAuth';
 import { lineGroupsTotal, normalizeLineGroups } from '@/lib/pricing';
-import { applyStatusEventTrigger } from '@/lib/orderStatus';
+import { applyStatusEventTrigger, isOrderStepperEnabled, listOrderStatuses, syncEventStatus } from '@/lib/orderStatus';
 import { serverError } from '@/lib/logger';
 import { notify, orderTeam, orderLink, statusLabel } from '@/lib/notifications';
 
@@ -31,8 +31,11 @@ async function GET_(request: NextRequest, { params }: { params: Record<string, s
       .sort({ issuedDate: 1 })
       .lean();
     const payableTotal = await getOrderPayableTotal(order);
+    // Sent with the order because the settings endpoint is limited to manage_order_statuses,
+    // and anyone who can view an order needs the status list to display its progress.
+    const [statuses, stepperEnabled] = await Promise.all([listOrderStatuses(), isOrderStepperEnabled()]);
 
-    return NextResponse.json({ order, quotes, invoices, payableTotal });
+    return NextResponse.json({ order, quotes, invoices, payableTotal, statuses, stepperEnabled });
   } catch (err: unknown) {
     return serverError(err);
   }
@@ -93,6 +96,8 @@ async function PATCH_(request: NextRequest, { params }: { params: Record<string,
     order.totalAmount = +(_iTotal + _sTotal + (order.travelPrice || 0) - (order.discountAmount || 0)).toFixed(2);
 
     await order.save();
+
+    if (body.status && body.status !== prevStatus) await syncEventStatus(order);
 
     // When an order is marked Completed, automatically record a cash payment for any
     // outstanding balance so the order lands fully-paid.

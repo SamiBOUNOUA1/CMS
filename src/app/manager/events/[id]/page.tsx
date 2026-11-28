@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { format } from '@/lib/dateFormat';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useT } from '@/lib/LanguageContext';
+import EventMenu from '@/app/components/EventMenu';
 
 const EVENT_TYPE_ICONS: Record<string, string> = {
   wedding: '💍', corporate: '🏢', birthday: '🎂',
@@ -31,6 +33,7 @@ function Field({ label, value }: { label: string; value: string }) {
 
 export default function ManagerEventDetailPage() {
   const { id } = useParams() as { id: string };
+  const t = useT();
   const [order, setOrder] = useState<any>(null);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
@@ -121,6 +124,12 @@ export default function ManagerEventDetailPage() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Menu — what will be served (price-free) */}
+      <div className="bg-g-surface rounded-2xl border border-g-border shadow-google-1 mb-4 py-5 px-6">
+        <div className="text-[11px] font-semibold text-g-text-3 uppercase tracking-wide mb-3">{t.myCalendar.menu}</div>
+        <EventMenu menu={order.menu} t={t} />
       </div>
 
       {/* Materials list CTA */}

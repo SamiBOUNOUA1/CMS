@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useT, useCurrency } from '@/lib/LanguageContext';
 import SendWhatsAppButton from '@/app/components/SendWhatsAppButton';
 import SendEmailButton from '@/app/components/SendEmailButton';
+import UblExportButton from '@/app/components/UblExportButton';
 import { DEFAULT_LAYOUT, resolveLayout, docFontFamily } from '@/lib/documentLayout';
 import { formatMoney } from '@/lib/money';
 
@@ -79,6 +80,7 @@ export default function QuoteDetailPage() {
         <div className="flex flex-wrap items-center gap-2.5 [&>button]:flex-1 [&>button]:justify-center [&>button]:whitespace-nowrap sm:[&>button]:flex-none">
           <SendEmailButton endpoint={`/api/quotes/${id}/send-email`} />
           <SendWhatsAppButton endpoint={`/api/quotes/${id}/send-whatsapp`} defaultPhone={clientPhone} />
+          <UblExportButton href={`/api/quotes/${id}/ubl`} />
           <button
             onClick={() => window.print()}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#1a73e8', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 20px', fontSize: 14, fontFamily: "'Google Sans'", fontWeight: 500, cursor: 'pointer' }}

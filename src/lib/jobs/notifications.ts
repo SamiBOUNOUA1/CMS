@@ -6,10 +6,9 @@ import { LaundryBatch, Order, Payment, Quote, Task } from '@/lib/models';
 import { getOrderPayableTotal } from '@/lib/invoicing';
 import { notify, orderTeam, orderLink, financeUsers, tenantAdmins, usersWithPermission, statusLabel } from '@/lib/notifications';
 import { logError } from '@/lib/logger';
+import { DEAD_STATUS } from '@/lib/deadStatus';
 
 const DAY = 24 * 60 * 60 * 1000;
-// Statuses that mean the event won't happen (tenant-configured names), as in jobs/reminders.ts.
-const DEAD_STATUS = /cancel|annul|lost|perdu|reject|refus|declin/i;
 const PAST_CONFIRM = ['confirmed', 'completed', 'cancelled'];
 const QUOTE_STALE_DAYS = 7;
 const LAUNDRY_OVERDUE_DAYS = 7;

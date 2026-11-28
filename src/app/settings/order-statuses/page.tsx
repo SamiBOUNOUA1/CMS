@@ -27,6 +27,8 @@ export default function OrderStatusesSettingsPage() {
   const [newColor, setNewColor] = useState('#5f6368');
   const [adding, setAdding] = useState(false);
   const [notification, setNotification] = useState<Notification | null>(null);
+  const [stepperEnabled, setStepperEnabled] = useState(true);
+  const [savingStepper, setSavingStepper] = useState(false);
 
   const showNotification = (msg: string, type: 'success' | 'error' = 'success') => {
     setNotification({ msg, type });
@@ -39,6 +41,7 @@ export default function OrderStatusesSettingsPage() {
       const res = await fetch('/api/settings/order-statuses');
       const data = await res.json();
       setStatuses(data.statuses || []);
+      setStepperEnabled(data.stepperEnabled !== false);
     } catch {
       showNotification(ts.notifications.loadFailed, 'error');
     } finally {
@@ -47,6 +50,26 @@ export default function OrderStatusesSettingsPage() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const handleToggleStepper = async () => {
+    const next = !stepperEnabled;
+    setStepperEnabled(next);
+    setSavingStepper(true);
+    try {
+      const res = await fetch('/api/settings/order-statuses', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stepperEnabled: next })
+      });
+      if (!res.ok) throw new Error();
+      showNotification(ts.notifications.updated);
+    } catch {
+      setStepperEnabled(!next);
+      showNotification(ts.notifications.saveFailed, 'error');
+    } finally {
+      setSavingStepper(false);
+    }
+  };
 
   const handleAdd = async () => {
     if (!newLabel.trim()) return;
@@ -108,6 +131,38 @@ export default function OrderStatusesSettingsPage() {
       <div className="mb-7">
         <h1 className="text-[22px] font-normal text-g-text m-0">{ts.title}</h1>
         <p className="text-sm text-g-text-2 mt-1.5 mb-0">{ts.subtitle}</p>
+      </div>
+
+      {/* Order stepper toggle */}
+      <div className="bg-g-surface rounded-2xl border border-g-border mb-6 shadow-google-1 p-4 sm:p-6 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 id="order-stepper-title" className="text-[15px] font-medium text-g-text m-0">{ts.stepperTitle}</h2>
+          <p className="text-[13px] text-g-text-2 mt-1 mb-0">{ts.stepperHint}</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={stepperEnabled}
+          aria-labelledby="order-stepper-title"
+          disabled={loading || savingStepper}
+          onClick={handleToggleStepper}
+          className="relative flex-shrink-0 border-none p-0"
+          style={{
+            width: 44, height: 24, borderRadius: 12,
+            background: stepperEnabled ? '#1a73e8' : '#dadce0',
+            cursor: loading || savingStepper ? 'not-allowed' : 'pointer',
+            opacity: loading || savingStepper ? 0.6 : 1,
+            transition: 'background 0.2s',
+          }}
+        >
+          <span className="absolute block rounded-full bg-white"
+            style={{
+              top: 3, insetInlineStart: stepperEnabled ? 23 : 3,
+              width: 18, height: 18,
+              boxShadow: '0 1px 3px rgba(0,0,0,.3)',
+              transition: 'inset-inline-start 0.2s',
+            }} />
+        </button>
       </div>
 
       {/* Add new status */}

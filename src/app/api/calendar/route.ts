@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import { Event, Order } from '@/lib/models';
 import { serverError } from '@/lib/logger';
+import { LIVE_ORDER_FILTER } from '@/lib/deadStatus';
 
 // Opt out of Next.js static caching so newly confirmed events appear immediately.
 export const dynamic = 'force-dynamic';
@@ -40,13 +41,13 @@ async function GET_(request: NextRequest) {
       to = new Date(from.getTime() + MAX_RANGE_DAYS * DAY);
     }
 
-    const events = await Event.find({ eventDate: { $gte: from, $lte: to } })
+    const events = await Event.find({ eventDate: { $gte: from, $lte: to }, status: { $ne: 'cancelled' } })
       .select('eventDate startTime')
       .lean();
     if (events.length === 0) return NextResponse.json({ orders: [] });
 
     const eventById = new Map(events.map(e => [String(e._id), e]));
-    const orders = await Order.find({ event: { $in: events.map(e => e._id) } })
+    const orders = await Order.find({ event: { $in: events.map(e => e._id) }, ...LIVE_ORDER_FILTER })
       .select(ORDER_FIELDS)
       .lean();
 

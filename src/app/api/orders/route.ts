@@ -43,7 +43,13 @@ async function GET_(request: NextRequest) {
     const pg = parsePagination(searchParams);
 
     let query = Order.find(filter).select(ORDER_LIST_FIELDS).sort(sort);
-    if (pg) query = query.skip(pg.skip).limit(pg.limit);
+    if (pg) {
+      query = query.skip(pg.skip).limit(pg.limit);
+    } else if (searchParams.has('limit')) {
+      // Unpaged but capped (autocomplete pickers): no totals/stats needed.
+      const cap = Math.min(50, Math.max(1, parseInt(searchParams.get('limit'), 10) || 10));
+      query = query.limit(cap);
+    }
     const orders = await query.lean();
 
     // Attach quote count + active quote version to each order.

@@ -46,6 +46,7 @@ export default function PlatformLayout({ children }: { children: ReactNode }) {
     { href: '/platform/billing', label: 'Billing', active: pathname.startsWith('/platform/billing') },
     { href: '/platform/cases', label: 'Cases', active: pathname.startsWith('/platform/cases'), badge: awaitingCases },
     { href: '/platform/logs', label: 'Logs', active: pathname.startsWith('/platform/logs'), badge: openErrors },
+    { href: '/platform/schema', label: 'Schema', active: pathname.startsWith('/platform/schema') },
     { href: '/platform/settings', label: 'Settings', active: pathname.startsWith('/platform/settings') },
     { href: '/platform/security', label: 'Security', active: pathname.startsWith('/platform/security') },
   ];

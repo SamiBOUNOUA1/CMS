@@ -78,13 +78,17 @@ export default function HomePage() {
   const [canViewActivities, setCanViewActivities] = useState(false);
   const [reportKpis, setReportKpis] = useState<ReportKpis | null>(null);
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
+  const [ongoing, setOngoing] = useState<UpcomingEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
 
   useEffect(() => {
-    fetch('/api/home/upcoming-events')
+    fetch(`/api/home/upcoming-events?day=${format(new Date(), 'yyyy-MM-dd')}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
-        if (d) setEvents(d.events ?? []);
+        if (d) {
+          setEvents(d.events ?? []);
+          setOngoing(d.ongoing ?? []);
+        }
         setLoadingEvents(false);
       })
       .catch(() => setLoadingEvents(false));
@@ -168,6 +172,13 @@ export default function HomePage() {
     return '/calendar';
   };
 
+  // Event flow link, matching the access rules of the order and My Events pages.
+  const flowHref = (ev: UpcomingEvent) => {
+    if (perms.view_orders) return `/orders/${ev._id}/event-flow`;
+    if (ev.assigned && perms.update_flow_status) return `/manager/events/${ev._id}/flow`;
+    return null;
+  };
+
   const dayLabel = (iso: string) => {
     const d = new Date(iso);
     const today = new Date();
@@ -187,6 +198,58 @@ export default function HomePage() {
 
   return (
     <div className={`mx-auto px-6 py-8 ${canViewActivities ? 'max-w-[1280px] grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start' : 'max-w-[960px]'}`}>
+      {/* Ongoing events (today) — full width, above everything else */}
+      {user && ongoing.length > 0 && (
+        <section className={canViewActivities ? 'lg:col-span-2' : 'mb-8'} aria-labelledby="ongoing-events-title">
+          <h2 id="ongoing-events-title" className="flex items-center gap-2 font-sans text-[17px] font-medium text-g-text m-0 mb-3.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-google-green" aria-hidden="true" />
+            {tp.ongoingEvents}
+            <span className="text-[13px] font-normal text-g-text-2">({ongoing.length})</span>
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {ongoing.map(ev => {
+              const flow = flowHref(ev);
+              return (
+                <div key={ev._id} className="bg-g-surface border border-g-border border-s-[3px] border-s-google-green rounded-[10px] p-4 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-medium text-g-text truncate">{ev.clientName}</div>
+                      <div className="text-xs text-g-text-2 font-[Roboto,Arial] mt-1 break-words">
+                        {[
+                          ev.startTime,
+                          ev.eventTypeLabel,
+                          ev.tableCount ? tp.tables(ev.tableCount) : tp.guests(ev.guestCount),
+                          ev.eventLocation,
+                        ].filter(Boolean).join(' · ')}
+                      </div>
+                    </div>
+                    <span
+                      className="rounded-full py-1 px-3 text-xs font-semibold flex-shrink-0"
+                      style={{
+                        background: ev.statusColor ? ev.statusColor + '22' : 'var(--google-bg)',
+                        color: ev.statusColor || 'var(--google-text-secondary)',
+                      }}
+                    >
+                      {ev.statusLabel}
+                    </span>
+                  </div>
+                  <div className="flex gap-2 flex-wrap">
+                    <Link href={eventHref(ev)} className="flex-1 min-w-[130px] text-center bg-google-blue text-white rounded-lg py-2.5 px-3 text-[13px] font-medium no-underline">
+                      {tp.openEvent}
+                    </Link>
+                    {flow && (
+                      <Link href={flow} className="flex-1 min-w-[130px] text-center bg-g-surface text-google-blue border border-google-blue rounded-lg py-2.5 px-3 text-[13px] font-medium no-underline">
+                        {t.eventFlow.title}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Left column — greeting, stats, tasks */}
       <div>
         {/* Greeting */}
@@ -222,16 +285,16 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-3.5">
             <h2 className="font-sans text-[17px] font-medium text-g-text m-0">{tp.upcomingEvents}</h2>
             <Link
-              href={perms.view_calendar ? '/calendar' : '/manager/events'}
+              href={perms.view_calendar ? '/calendar' : '/my-calendar'}
               className="text-[13px] text-google-blue no-underline font-[Roboto,Arial]"
             >
-              {perms.view_calendar ? tp.viewCalendar : tp.viewMyEvents} →
+              {perms.view_calendar ? tp.viewCalendar : t.nav.myCalendar} →
             </Link>
           </div>
 
           {loadingEvents && <SkeletonList rows={3} />}
 
-          {!loadingEvents && events.length === 0 && (
+          {!loadingEvents && events.length === 0 && ongoing.length === 0 && (
             <div className="text-g-text-3 text-sm font-[Roboto,Arial] py-3">{tp.noUpcomingEvents}</div>
           )}
 

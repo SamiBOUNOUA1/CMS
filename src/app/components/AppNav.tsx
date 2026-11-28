@@ -68,6 +68,12 @@ const GearIcon = () => (
   </svg>
 );
 
+const CalendarIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0">
+    <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z" />
+  </svg>
+);
+
 const BuildingIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0">
     <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
@@ -210,6 +216,14 @@ export default function AppNav() {
                       {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                     </span>
                   </div>
+                  <Link
+                    href="/my-calendar"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="w-full px-4 py-3 border-b border-g-border bg-transparent text-start text-sm text-g-text no-underline cursor-pointer font-sans flex items-center gap-2"
+                  >
+                    <CalendarIcon />
+                    {t.nav.myCalendar}
+                  </Link>
                   <Link
                     href="/profile"
                     onClick={() => setUserMenuOpen(false)}
@@ -395,6 +409,14 @@ export default function AppNav() {
                     )}
                   </div>
                 </div>
+                <Link
+                  href="/my-calendar"
+                  onClick={() => setDrawerOpen(false)}
+                  className="w-full mb-2 p-2.5 border border-g-border rounded-lg bg-transparent text-g-text no-underline cursor-pointer font-sans text-sm font-medium flex items-center justify-center gap-2"
+                >
+                  <CalendarIcon />
+                  {t.nav.myCalendar}
+                </Link>
                 <Link
                   href="/profile"
                   onClick={() => setDrawerOpen(false)}
