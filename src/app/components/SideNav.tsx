@@ -88,7 +88,7 @@ export default function SideNav() {
                 style={{
                   color: isActive ? mod.color : 'var(--google-text-secondary)',
                   background: isActive ? `${mod.color}18` : 'transparent',
-                  borderLeft: isActive ? `3px solid ${mod.color}` : '3px solid transparent',
+                  borderInlineStart: isActive ? `3px solid ${mod.color}` : '3px solid transparent',
                 }}
               >
                 <span className="flex-shrink-0 flex items-center">
@@ -115,7 +115,7 @@ export default function SideNav() {
             style={{
               color: pathname.startsWith('/settings') ? 'var(--google-blue-accent)' : 'var(--google-text-secondary)',
               background: pathname.startsWith('/settings') ? 'var(--google-blue-light)' : 'transparent',
-              borderLeft: pathname.startsWith('/settings') ? '3px solid var(--google-blue-accent)' : '3px solid transparent',
+              borderInlineStart: pathname.startsWith('/settings') ? '3px solid var(--google-blue-accent)' : '3px solid transparent',
             }}
           >
             <span className="flex-shrink-0 flex items-center">

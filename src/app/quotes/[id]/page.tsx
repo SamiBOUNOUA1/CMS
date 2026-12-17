@@ -45,7 +45,7 @@ export default function QuoteDetailPage() {
   }, [quote]);
 
   if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: 80 }}><Spinner /></div>;
-  if (!quote) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--google-text-secondary)' }}>Quote not found.</div>;
+  if (!quote) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--google-text-secondary)' }}>{td.notFound}</div>;
 
   const order = quote.order;
   const clientName = order?.clientName || '—';
@@ -64,7 +64,7 @@ export default function QuoteDetailPage() {
       {/* Back breadcrumb + Print */}
       <div className="no-print quote-toolbar flex flex-col items-stretch gap-3 mb-6 sm:flex-row sm:justify-between sm:items-center">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--google-text-secondary)', fontFamily: "'Google Sans'" }}>
-          <Link href="/orders" style={{ color: '#1a73e8', textDecoration: 'none' }}>Orders</Link>
+          <Link href="/orders" style={{ color: '#1a73e8', textDecoration: 'none' }}>{td.ordersBreadcrumb}</Link>
           <span>›</span>
           {orderId && (
             <>
@@ -74,7 +74,7 @@ export default function QuoteDetailPage() {
           )}
           <span>{td.version(quote.versionNumber)}</span>
           {quote.isActive && (
-            <span style={{ background: 'var(--google-green-light)', color: '#137333', borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 600 }}>Active</span>
+            <span style={{ background: 'var(--google-green-light)', color: '#137333', borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 600 }}>{td.activeBadge}</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2.5 [&>button]:flex-1 [&>button]:justify-center [&>button]:whitespace-nowrap sm:[&>button]:flex-none">
@@ -111,7 +111,7 @@ export default function QuoteDetailPage() {
               {layout.showVatNumber && company?.vatNumber && <span className="pdf-label" style={{ marginTop: 4, fontSize: '7.5pt', color: '#9a8c7a', fontFamily: docFont }}>{company.vatNumber}</span>}
             </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
+          <div style={{ textAlign: 'end' }}>
             <p className="pdf-label" style={{ margin: '0 0 6px', fontSize: '7pt', letterSpacing: '0.18em' }}>{td.print.quote}</p>
             <p style={{ margin: 0, fontFamily: docFont, fontSize: '20pt', fontWeight: 400, color: '#1a1a1a' }}>
               #{quote._id.slice(-8).toUpperCase()}
@@ -131,13 +131,13 @@ export default function QuoteDetailPage() {
         <hr className="pdf-rule-gold" />
         <hr className="pdf-rule-thin" style={{ marginTop: 3 }} />
         <div style={{ display: 'flex', gap: 0, marginTop: 16, paddingBottom: 4 }}>
-          <div style={{ flex: 1, paddingRight: 24, borderRight: '1px solid #e8e0d0' }}>
+          <div style={{ flex: 1, paddingInlineEnd: 24, borderInlineEnd: '1px solid #e8e0d0' }}>
             <p className="pdf-label" style={{ margin: '0 0 5px' }}>{td.print.client}</p>
             <p style={{ margin: 0, fontFamily: docFont, fontSize: '11pt', color: '#1a1a1a' }}>{clientName}</p>
             <p style={{ margin: '2px 0 0', fontFamily: docFont, fontSize: '8.5pt', color: '#6b5e4e' }}>{clientEmail}</p>
             {clientPhone && <p style={{ margin: '1px 0 0', fontFamily: docFont, fontSize: '8.5pt', color: '#6b5e4e' }}>{clientPhone}</p>}
           </div>
-          <div style={{ flex: 1, paddingLeft: 24, paddingRight: 24, borderRight: '1px solid #e8e0d0' }}>
+          <div style={{ flex: 1, paddingInlineStart: 24, paddingInlineEnd: 24, borderInlineEnd: '1px solid #e8e0d0' }}>
             <p className="pdf-label" style={{ margin: '0 0 5px' }}>{td.print.event}</p>
             <p style={{ margin: 0, fontFamily: docFont, fontSize: '11pt', color: '#1a1a1a', textTransform: 'capitalize' }}>{eventType?.replace('-', ' ')}</p>
             <p style={{ margin: '2px 0 0', fontFamily: docFont, fontSize: '8.5pt', color: '#6b5e4e' }}>{eventDate ? format(new Date(eventDate), 'dd MMMM yyyy') : '—'}</p>
@@ -145,10 +145,10 @@ export default function QuoteDetailPage() {
               {tableCount ? td.tables(tableCount, guestCount) : td.guests(guestCount)} · {td.version(quote.versionNumber)}
             </p>
           </div>
-          <div style={{ paddingLeft: 24 }}>
+          <div style={{ paddingInlineStart: 24 }}>
             <p className="pdf-label" style={{ margin: '0 0 5px' }}>{td.print.status}</p>
             <span style={{ fontFamily: docFont, fontSize: '10pt', color: '#137333', fontStyle: 'italic' }}>
-              {quote.isActive ? 'Active' : 'Inactive'}
+              {quote.isActive ? td.activeBadge : td.inactiveBadge}
             </span>
           </div>
         </div>
@@ -180,12 +180,12 @@ export default function QuoteDetailPage() {
               <Chip icon="📝" label={td.version(quote.versionNumber)} />
             </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
+          <div style={{ textAlign: 'end' }}>
             <div style={{ fontSize: 32, fontFamily: "'Google Sans'", fontWeight: 400, color: '#1a73e8', marginBottom: 8 }}>
               {fmt(quote.total, currency)}
             </div>
             <span style={{ background: quote.isActive ? 'var(--google-green-light)' : 'var(--google-bg)', color: quote.isActive ? 'var(--google-green)' : 'var(--google-text-secondary)', borderRadius: 20, padding: '6px 16px', fontSize: 13, fontFamily: "'Google Sans'", fontWeight: 500 }}>
-              {quote.isActive ? 'Active' : 'Inactive'}
+              {quote.isActive ? td.activeBadge : td.inactiveBadge}
             </span>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function QuoteDetailPage() {
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--google-border)' }}>
                     {[td.table.role, td.table.count, td.table.hours, td.table.ratePerHour, td.table.total].map((h, idx) => (
-                      <th key={h} style={{ textAlign: idx >= 3 ? 'right' : 'left', padding: '8px 12px', fontSize: 12, color: 'var(--google-text-secondary)', fontWeight: 500, fontFamily: "'Google Sans'" }}>{h}</th>
+                      <th key={h} style={{ textAlign: idx >= 3 ? 'end' : 'start', padding: '8px 12px', fontSize: 12, color: 'var(--google-text-secondary)', fontWeight: 500, fontFamily: "'Google Sans'" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -216,8 +216,8 @@ export default function QuoteDetailPage() {
                       <td style={{ padding: '12px', fontWeight: 500, textTransform: 'capitalize' }}>{sa.role.replace('-', ' ')}</td>
                       <td style={{ padding: '12px', color: 'var(--google-text-secondary)' }}>{sa.count}</td>
                       <td style={{ padding: '12px', color: 'var(--google-text-secondary)' }}>{sa.hours}h</td>
-                      <td style={{ padding: '12px', textAlign: 'right', color: 'var(--google-text-secondary)' }}>{fmt(sa.ratePerHour, currency)}</td>
-                      <td style={{ padding: '12px', textAlign: 'right', fontWeight: 500 }}>{fmt(sa.lineTotal, currency)}</td>
+                      <td style={{ padding: '12px', textAlign: 'end', color: 'var(--google-text-secondary)' }}>{fmt(sa.ratePerHour, currency)}</td>
+                      <td style={{ padding: '12px', textAlign: 'end', fontWeight: 500 }}>{fmt(sa.lineTotal, currency)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -304,25 +304,25 @@ function GroupedLineItems({ lineItems, currency, showOptionPrices }) {
               <span style={{ fontFamily: "'Google Sans'", fontSize: 14, fontWeight: 600, color: '#1a73e8' }}>{fmt(groupTotal, currency)}</span>
             </div>
             {items.map((li, i) => (
-              <div key={i} style={{ paddingLeft: 14, borderLeft: '2px solid #e8eaed', marginLeft: 8, marginBottom: i < items.length - 1 ? 8 : 0 }}>
+              <div key={i} style={{ paddingInlineStart: 14, borderInlineStart: '2px solid #e8eaed', marginInlineStart: 8, marginBottom: i < items.length - 1 ? 8 : 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '6px 8px 2px' }}>
                   <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--google-text-primary)' }}>{li.name}</span>
-                  <span style={{ fontSize: 13, color: 'var(--google-text-secondary)', whiteSpace: 'nowrap', marginLeft: 12 }}>×{li.quantity}</span>
+                  <span style={{ fontSize: 13, color: 'var(--google-text-secondary)', whiteSpace: 'nowrap', marginInlineStart: 12 }}>×{li.quantity}</span>
                 </div>
                 {li.subItems?.length > 0 && (
-                  <div style={{ paddingLeft: 12, paddingBottom: 4 }}>
+                  <div style={{ paddingInlineStart: 12, paddingBottom: 4 }}>
                     {li.subItems.map((s, si) => (
-                      <span key={si} style={{ display: 'inline-block', fontSize: 12, color: 'var(--google-text-tertiary)', marginRight: 12 }}>· {s.name}</span>
+                      <span key={si} style={{ display: 'inline-block', fontSize: 12, color: 'var(--google-text-tertiary)', marginInlineEnd: 12 }}>· {s.name}</span>
                     ))}
                   </div>
                 )}
                 {li.selectedOptions?.length > 0 && (
-                  <div style={{ paddingLeft: 12, paddingBottom: 4 }}>
+                  <div style={{ paddingInlineStart: 12, paddingBottom: 4 }}>
                     {li.selectedOptions.map((o, oi) => (
-                      <div key={oi} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--google-text-secondary)', paddingRight: 8 }}>
+                      <div key={oi} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--google-text-secondary)', paddingInlineEnd: 8 }}>
                         <span>+ {o.name}</span>
                         {showOptionPrices && (
-                          <span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{fmt(Number(o.price) || 0, currency)}</span>
+                          <span style={{ whiteSpace: 'nowrap', marginInlineStart: 12 }}>{fmt(Number(o.price) || 0, currency)}</span>
                         )}
                       </div>
                     ))}

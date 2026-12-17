@@ -409,7 +409,7 @@ export default function LaundryBatchPage({ params }: { params: { id: string } })
   };
 
   const thStyle: React.CSSProperties = {
-    padding: '10px 14px', textAlign: 'left', fontSize: 11,
+    padding: '10px 14px', textAlign: 'start', fontSize: 11,
     fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase',
     letterSpacing: '0.05em', background: 'var(--google-bg)',
     borderBottom: '1px solid var(--google-border)',

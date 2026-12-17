@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
+import { useT } from '@/lib/LanguageContext';
 
 interface WarehouseMapProps {
   lat: number | null;
@@ -12,6 +13,8 @@ interface WarehouseMapProps {
 }
 
 export default function WarehouseMap({ lat, lng, onLocationChange, address, height = 320 }: WarehouseMapProps) {
+  const t = useT();
+  const tm = (t as any).warehouseDetail.map;
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -91,7 +94,7 @@ export default function WarehouseMap({ lat, lng, onLocationChange, address, heig
   if (!mounted) {
     return (
       <div style={{ height }} className="rounded-lg border border-g-border bg-g-bg flex items-center justify-center text-sm text-g-text-3">
-        Loading map…
+        {tm.loading}
       </div>
     );
   }
@@ -108,16 +111,16 @@ export default function WarehouseMap({ lat, lng, onLocationChange, address, heig
             disabled={searching || !address?.trim()}
             className="px-3 py-1.5 text-xs font-medium rounded-md border border-g-border bg-g-surface hover:bg-g-bg text-g-text disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {searching ? 'Searching…' : 'Find on map'}
+            {searching ? tm.searching : tm.findOnMap}
           </button>
         )}
-        {notFound && <span className="text-xs text-red-500">Address not found</span>}
+        {notFound && <span className="text-xs text-red-500">{tm.notFound}</span>}
         <span className="text-xs text-g-text-3">
           {lat !== null && lng !== null
             ? `${lat.toFixed(5)}, ${lng.toFixed(5)}`
             : editable
-              ? 'Click on the map to place a pin'
-              : 'No location set'}
+              ? tm.clickToPin
+              : tm.noLocation}
         </span>
       </div>
     </div>

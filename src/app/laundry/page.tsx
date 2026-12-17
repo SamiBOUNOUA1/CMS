@@ -155,7 +155,7 @@ export default function LaundryPage() {
             background: 'var(--google-surface)', borderRadius: 12, padding: '16px 20px',
             border: '1px solid var(--google-border)',
             boxShadow: '0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15)',
-            borderLeft: `4px solid ${STATS_ACCENT[key]}`,
+            borderInlineStart: `4px solid ${STATS_ACCENT[key]}`,
           }}>
             <div style={{ fontSize: 28, fontWeight: 700, color: STATS_ACCENT[key], fontFamily: 'Google Sans, sans-serif', lineHeight: 1 }}>
               {stats[key]}
@@ -325,10 +325,10 @@ export default function LaundryPage() {
                     key={i}
                     className={i === 2 || i === 3 ? 'hidden sm:table-cell' : undefined}
                     style={{
-                      padding: '11px 16px', textAlign: 'left', fontSize: 11,
+                      padding: '11px 16px', textAlign: 'start', fontSize: 11,
                       fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase',
                       letterSpacing: '0.05em', borderBottom: '1px solid var(--google-border)',
-                      ...(i === 0 ? { paddingLeft: 20 } : {}),
+                      ...(i === 0 ? { paddingInlineStart: 20 } : {}),
                     }}
                   >
                     {h}

@@ -184,7 +184,7 @@ export default function KitchenRecipesPage() {
             <thead>
               <tr style={{ borderBottom: '1px solid var(--google-border)' }}>
                 {[tk.table.name, tk.table.nameFr, tk.table.category, tk.table.servings, tk.table.costPerServing, tk.table.availability, ''].map((h, i) => (
-                  <th key={i} style={{ padding: '12px 16px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase', letterSpacing: 0.5 }}>{h}</th>
+                  <th key={i} style={{ padding: '12px 16px', textAlign: 'start', fontSize: 12, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase', letterSpacing: 0.5 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -209,7 +209,7 @@ export default function KitchenRecipesPage() {
                     <td style={{ padding: '12px 16px', color: 'var(--google-text-secondary)' }}>{recipe.servings}</td>
                     <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--google-text-primary)' }}>{fmt(cost)}</td>
                     <td style={{ padding: '12px 16px' }}>
-                      <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: avail.color, marginRight: 6 }} />
+                      <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: avail.color, marginInlineEnd: 6 }} />
                       <span style={{ fontSize: 12, color: 'var(--google-text-secondary)' }}>
                         {avail.label === 'ok' ? tk.availability.ok : avail.label === 'low' ? tk.availability.low : avail.label === 'out' ? tk.availability.out : '—'}
                       </span>

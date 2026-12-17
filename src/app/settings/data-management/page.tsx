@@ -283,7 +283,7 @@ export default function DataManagementPage() {
   if (permLoading) {
     return (
       <div className="flex items-center justify-center" style={{ minHeight: 200 }}>
-        <span className="text-sm text-g-text-2" style={{ fontFamily: "'Google Sans'" }}>Loading…</span>
+        <span className="text-sm text-g-text-2" style={{ fontFamily: "'Google Sans'" }}>{td.loading}</span>
       </div>
     );
   }

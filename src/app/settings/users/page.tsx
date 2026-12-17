@@ -301,7 +301,7 @@ export default function UsersPage() {
           <div className="flex items-center bg-g-bg border-b border-g-border" style={{ padding: '14px 20px', gap: 12 }}>
             {[tu.table.user, tu.table.email, tu.table.role, tu.table.status, ''].map((h, idx) => (
               <div key={h + idx}
-                style={{ flex: idx === 4 ? undefined : idx === 0 ? 3 : idx === 1 ? 2 : 1, width: idx === 4 ? 100 : undefined, textAlign: idx === 4 ? 'right' : 'left' }}
+                style={{ flex: idx === 4 ? undefined : idx === 0 ? 3 : idx === 1 ? 2 : 1, width: idx === 4 ? 100 : undefined, textAlign: idx === 4 ? 'end' : 'start' }}
                 className="text-[11px] font-medium text-g-text-2 uppercase tracking-[0.06em]">{h}</div>
             ))}
           </div>

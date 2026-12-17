@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { format } from '@/lib/dateFormat';
+import { useT } from '@/lib/LanguageContext';
 import { MaterialImage, InventorySearch, QtyStepper, resolveTemplateItems } from '@/app/components/MaterialPicker';
 
 const EVENT_TYPE_ICONS: Record<string, string> = {
@@ -41,6 +42,8 @@ function Spinner() {
 export default function EventMaterialsPage() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
+  const t = useT();
+  const tm = (t as any).eventMaterials;
 
   const [header, setHeader] = useState<any>(null);
   const [materials, setMaterials] = useState<Material[]>([]);
@@ -98,7 +101,7 @@ export default function EventMaterialsPage() {
       setMaterials(data.materials || []);
     } else {
       setMaterials(prev => prev.map(x => x._id === m._id ? m : x)); // revert
-      notify('Could not save — try again');
+      notify(tm.saveError);
     }
   };
 
@@ -116,8 +119,8 @@ export default function EventMaterialsPage() {
   if (notFound || !header) {
     return (
       <div className="max-w-[600px] mx-auto py-16 px-6 text-center">
-        <p className="text-base text-g-text-2">Event not found.</p>
-        <button onClick={() => router.back()} className="text-google-blue text-sm border-none bg-transparent cursor-pointer">← Back</button>
+        <p className="text-base text-g-text-2">{tm.notFound}</p>
+        <button onClick={() => router.back()} className="text-google-blue text-sm border-none bg-transparent cursor-pointer">{tm.back}</button>
       </div>
     );
   }
@@ -131,14 +134,14 @@ export default function EventMaterialsPage() {
   return (
     <div className="max-w-[640px] mx-auto px-4 py-5 sm:px-6 sm:py-8 pb-24">
       <button onClick={() => router.back()} className="text-[13px] text-google-blue no-underline inline-flex items-center gap-1 mb-4 border-none bg-transparent cursor-pointer p-0">
-        ← Back
+        {tm.back}
       </button>
 
       {/* Header */}
       <div className="bg-g-surface rounded-2xl border border-g-border shadow-google-1 mb-4 p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-g-text-3 uppercase tracking-wide mb-1">Materials list</div>
+            <div className="text-[11px] font-semibold text-g-text-3 uppercase tracking-wide mb-1">{tm.materialsList}</div>
             <div className="text-xl font-medium text-g-text leading-tight">{header.clientName}</div>
             <div className="text-[13px] text-g-text-2 mt-0.5">
               {icon} {header.eventDate ? format(new Date(header.eventDate), 'EEEE, dd MMM yyyy') : '—'}
@@ -149,7 +152,7 @@ export default function EventMaterialsPage() {
               onClick={() => setEditing(true)}
               className="ripple flex-shrink-0 flex items-center gap-1.5 py-2 px-4 rounded-full bg-google-blue text-white text-[13px] font-medium border-none cursor-pointer shadow-google-1"
             >
-              {total > 0 ? 'Edit list' : 'Build list'}
+              {total > 0 ? tm.editList : tm.buildList}
             </button>
           )}
         </div>
@@ -158,10 +161,10 @@ export default function EventMaterialsPage() {
         {!editing && total > 0 && (
           <div className="mt-4">
             <div className="flex items-center justify-between text-[12px] text-g-text-2 mb-1.5">
-              <span>{checkedCount} of {total} checked</span>
+              <span>{tm.progress(checkedCount, total)}</span>
               {missingCount > 0 && (
                 <span className="inline-flex items-center gap-1 py-0.5 px-2 rounded-full bg-google-red-light text-google-red font-medium">
-                  <WarnIcon /> {missingCount} missing
+                  <WarnIcon /> {tm.missing(missingCount)}
                 </span>
               )}
             </div>
@@ -179,22 +182,23 @@ export default function EventMaterialsPage() {
           scaleCount={header.scaleCount ?? header.guestCount ?? 0}
           countMode={header.countMode === 'tables' ? 'tables' : 'persons'}
           openTemplatesOnMount={openTemplates}
+          tm={tm}
           onCancel={() => { setEditing(false); setOpenTemplates(false); }}
-          onSaved={(next) => { setMaterials(next); setEditing(false); setOpenTemplates(false); notify('List saved'); }}
+          onSaved={(next) => { setMaterials(next); setEditing(false); setOpenTemplates(false); notify(tm.listSaved); }}
         />
       ) : total === 0 ? (
         <div className="bg-g-surface rounded-2xl border border-g-border py-14 px-6 text-center">
           <div className="text-[40px] mb-3">📦</div>
-          <p className="text-base text-g-text m-0 mb-1 font-medium">No materials yet</p>
+          <p className="text-base text-g-text m-0 mb-1 font-medium">{tm.emptyTitle}</p>
           <p className="text-sm text-g-text-2 m-0">
-            {canManage ? 'Start from a template, or tap “Build list” to add items one by one.' : 'The materials list has not been prepared yet.'}
+            {canManage ? tm.emptyHintManage : tm.emptyHintView}
           </p>
           {canManage && (
             <button
               onClick={() => { setOpenTemplates(true); setEditing(true); }}
               className="mt-4 py-2.5 px-5 rounded-full bg-google-blue text-white text-[13px] font-medium border-none cursor-pointer shadow-google-1"
             >
-              📋 Use a template
+              {tm.useTemplate}
             </button>
           )}
         </div>
@@ -216,13 +220,13 @@ export default function EventMaterialsPage() {
                     {item.name}
                   </div>
                   <div className="text-[13px] text-g-text-2 mt-0.5">
-                    <span className="font-semibold text-g-text">{m.quantity}</span> {item.unit || 'unit'}{m.quantity !== 1 ? 's' : ''} needed
+                    {tm.needed(m.quantity, item.unit || tm.unit)}
                   </div>
                   {m.checked && m.checkedBy?.name && (
-                    <div className="text-[11px] text-google-green mt-0.5">Received · {m.checkedBy.name}</div>
+                    <div className="text-[11px] text-google-green mt-0.5">{tm.receivedBy(m.checkedBy.name)}</div>
                   )}
                   {m.missing && (
-                    <div className="text-[11px] text-google-red mt-0.5 font-medium">Missing{m.missingBy?.name ? ` · flagged by ${m.missingBy.name}` : ''}</div>
+                    <div className="text-[11px] text-google-red mt-0.5 font-medium">{tm.missingBadge}{m.missingBy?.name ? tm.missingFlaggedBy(m.missingBy.name) : ''}</div>
                   )}
                 </div>
                 {/* Status toggles: missing (warning) + received */}
@@ -231,9 +235,9 @@ export default function EventMaterialsPage() {
                     type="button"
                     onClick={() => setStatus(m, 'missing')}
                     disabled={!canCheck}
-                    aria-label={m.missing ? 'Clear missing flag' : 'Flag as missing'}
+                    aria-label={m.missing ? tm.clearMissing : tm.flagMissing}
                     aria-pressed={m.missing}
-                    title="Flag as missing"
+                    title={tm.flagMissing}
                     className="w-9 h-9 rounded-full flex items-center justify-center border-2 transition-colors"
                     style={{
                       borderColor: m.missing ? '#d93025' : '#dadce0',
@@ -248,9 +252,9 @@ export default function EventMaterialsPage() {
                     type="button"
                     onClick={() => setStatus(m, 'checked')}
                     disabled={!canCheck}
-                    aria-label={m.checked ? 'Clear received check' : 'Mark as received'}
+                    aria-label={m.checked ? tm.clearReceived : tm.markReceived}
                     aria-pressed={m.checked}
-                    title="Mark as received"
+                    title={tm.markReceived}
                     className="w-9 h-9 rounded-full flex items-center justify-center border-2 transition-colors"
                     style={{
                       borderColor: m.checked ? '#34a853' : '#dadce0',
@@ -276,7 +280,7 @@ export default function EventMaterialsPage() {
               type="button"
               onClick={() => setPreviewUrl(null)}
               className="self-end text-white bg-black/40 hover:bg-black/60 rounded-full w-8 h-8 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white"
-              aria-label="Close image preview"
+              aria-label={tm.closePreview}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -300,13 +304,14 @@ export default function EventMaterialsPage() {
 type DraftRow = { item: Material['inventoryItem']; quantity: number };
 
 function EditList({
-  orderId, materials, scaleCount, countMode, openTemplatesOnMount, onCancel, onSaved,
+  orderId, materials, scaleCount, countMode, openTemplatesOnMount, tm, onCancel, onSaved,
 }: {
   orderId: string;
   materials: Material[];
   scaleCount: number; // guests, or tables for table-mode events
   countMode: 'persons' | 'tables';
   openTemplatesOnMount?: boolean;
+  tm: any;
   onCancel: () => void;
   onSaved: (next: Material[]) => void;
 }) {
@@ -354,7 +359,7 @@ function EditList({
     }
     setPending(null);
     setPickerOpen(false);
-    flash(`Template “${tpl.name}” applied — review and save`);
+    flash(tm.templateApplied(tpl.name));
   };
 
   const pickTemplate = (tpl: any) => {
@@ -377,7 +382,7 @@ function EditList({
       const data = await res.json();
       onSaved(data.materials || []);
     } else {
-      flash('Could not save — try again');
+      flash(tm.saveError);
     }
   };
 
@@ -398,9 +403,9 @@ function EditList({
       setSaveAsOpen(false);
       setTemplateName('');
       setTemplates(null); // refetch next time the picker opens
-      flash(`Saved as template “${name}”`);
+      flash(tm.templateSaved(name));
     } else {
-      flash('Could not save template');
+      flash(tm.templateSaveError);
     }
   };
 
@@ -413,7 +418,7 @@ function EditList({
           onClick={() => setPickerOpen(true)}
           className="flex-1 min-w-[150px] flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full border border-google-blue text-google-blue bg-g-surface text-[13px] font-medium cursor-pointer"
         >
-          📋 Use a template
+          {tm.useTemplateBtn}
         </button>
         {draft.length > 0 && (
           <button
@@ -421,7 +426,7 @@ function EditList({
             onClick={() => setSaveAsOpen(true)}
             className="flex-1 min-w-[150px] flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full border border-g-border text-g-text bg-g-surface text-[13px] font-medium cursor-pointer"
           >
-            💾 Save as template
+            {tm.saveAsTemplate}
           </button>
         )}
       </div>
@@ -431,7 +436,7 @@ function EditList({
       {/* Draft list */}
       {draft.length === 0 ? (
         <div className="bg-g-surface rounded-2xl border border-g-border py-10 px-6 text-center text-sm text-g-text-2 mb-4">
-          No materials in the list. Use a template or search above to add items.
+          {tm.emptyDraft}
         </div>
       ) : (
         <div className="flex flex-col gap-2.5 mb-4">
@@ -440,10 +445,10 @@ function EditList({
               <MaterialImage url={d.item.imageUrl} name={d.item.name} size={48} />
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-g-text text-sm leading-snug truncate">{d.item.name}</div>
-                <div className="text-[12px] text-g-text-3 mt-0.5">{d.item.unit || 'unit'}</div>
+                <div className="text-[12px] text-g-text-3 mt-0.5">{d.item.unit || tm.unit}</div>
               </div>
               <QtyStepper value={d.quantity} onChange={v => setQty(d.item._id, v)} />
-              <button onClick={() => removeItem(d.item._id)} className="flex-shrink-0 text-g-text-3 hover:text-google-red border-none bg-transparent cursor-pointer p-1" aria-label="Remove">
+              <button onClick={() => removeItem(d.item._id)} className="flex-shrink-0 text-g-text-3 hover:text-google-red border-none bg-transparent cursor-pointer p-1" aria-label={tm.remove}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" /></svg>
               </button>
             </div>
@@ -454,41 +459,41 @@ function EditList({
       {/* Actions — sticky footer on mobile */}
       <div className="flex gap-2.5 sticky bottom-4">
         <button onClick={onCancel} disabled={saving} className="flex-1 py-3 rounded-full border border-g-border bg-g-surface text-g-text text-sm font-medium cursor-pointer">
-          Cancel
+          {tm.cancel}
         </button>
         <button onClick={save} disabled={saving} className="flex-1 py-3 rounded-full bg-google-blue text-white text-sm font-medium border-none cursor-pointer shadow-google-1">
-          {saving ? 'Saving…' : 'Save list'}
+          {saving ? tm.saving : tm.saveList}
         </button>
       </div>
 
       {/* Template picker */}
       {pickerOpen && (
-        <Sheet onClose={closePicker} title={pending ? `Apply “${pending.name}”` : 'Choose a template'}>
+        <Sheet onClose={closePicker} title={pending ? tm.applyTemplate(pending.name) : tm.chooseTemplate} closeLabel={tm.close}>
           {pending ? (
             <div className="flex flex-col gap-2.5">
               <p className="text-sm text-g-text-2 m-0 mb-1">
-                This list already has {draft.length} item{draft.length === 1 ? '' : 's'}. What should happen?
+                {tm.alreadyHas(draft.length)}
               </p>
               <button onClick={() => applyTemplate(pending, 'merge')} className="w-full py-3 rounded-full bg-google-blue text-white text-sm font-medium border-none cursor-pointer">
-                Add to list <span className="opacity-80 font-normal">(keep current items)</span>
+                {tm.addToList} <span className="opacity-80 font-normal">{tm.keepCurrentItems}</span>
               </button>
               <button onClick={() => applyTemplate(pending, 'replace')} className="w-full py-3 rounded-full border border-google-red text-google-red bg-g-surface text-sm font-medium cursor-pointer">
-                Replace list
+                {tm.replaceList}
               </button>
-              <button onClick={() => setPending(null)} className="w-full py-2 text-g-text-2 text-sm bg-transparent border-none cursor-pointer">← Back</button>
+              <button onClick={() => setPending(null)} className="w-full py-2 text-g-text-2 text-sm bg-transparent border-none cursor-pointer">{tm.back2}</button>
             </div>
           ) : templates === null ? (
             <div className="flex justify-center py-8"><Spinner /></div>
           ) : templates.length === 0 ? (
             <div className="text-center py-6 text-sm text-g-text-2">
-              No templates yet.<br />
-              Build a list here and tap “Save as template”, or create one in{' '}
-              <a href="/settings/material-templates" className="text-google-blue">Settings → Material Templates</a>.
+              {tm.noTemplatesLine1}<br />
+              {tm.noTemplatesLine2a}
+              <a href="/settings/material-templates" className="text-google-blue">{tm.noTemplatesLink}</a>.
             </div>
           ) : (
             <div className="flex flex-col gap-2 max-h-[55vh] overflow-y-auto">
               {scaleCount > 0 && (
-                <div className="text-[12px] text-g-text-3 mb-1">“Per guest / table” quantities are calculated for {scaleCount} {countMode === 'tables' ? (scaleCount === 1 ? 'table' : 'tables') : (scaleCount === 1 ? 'guest' : 'guests')}.</div>
+                <div className="text-[12px] text-g-text-3 mb-1">{tm.perGuestScale(scaleCount, countMode === 'tables' ? (scaleCount === 1 ? tm.table : tm.tables) : (scaleCount === 1 ? tm.guest : tm.guests))}</div>
               )}
               {templates.map(tpl => (
                 <button
@@ -499,11 +504,10 @@ function EditList({
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-g-text text-[15px] truncate">{tpl.name}</div>
                     <div className="text-[12px] text-g-text-2 mt-0.5 truncate">
-                      {tpl.items.length} item{tpl.items.length === 1 ? '' : 's'}
-                      {tpl.description ? ` · ${tpl.description}` : ''}
+                      {tm.itemsCount(tpl.items.length, tpl.description)}
                     </div>
                   </div>
-                  <span className="text-google-blue text-[13px] font-medium flex-shrink-0">Use</span>
+                  <span className="text-google-blue text-[13px] font-medium flex-shrink-0">{tm.use}</span>
                 </button>
               ))}
             </div>
@@ -513,16 +517,16 @@ function EditList({
 
       {/* Save current list as a template */}
       {saveAsOpen && (
-        <Sheet onClose={closeSaveAs} title="Save as template">
+        <Sheet onClose={closeSaveAs} title={tm.saveAsTitle} closeLabel={tm.close}>
           <p className="text-[13px] text-g-text-2 m-0 mb-3">
-            Saves these {draft.length} items with their quantities. You can switch items to “per guest” later in Settings → Material Templates.
+            {tm.saveAsHint(draft.length)}
           </p>
           <input
             autoFocus
             value={templateName}
             onChange={e => setTemplateName(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') saveAsTemplate(); }}
-            placeholder="Template name, e.g. Wedding standard"
+            placeholder={tm.templateNamePlaceholder}
             className="w-full py-2.5 px-4 rounded-full border border-g-border text-sm bg-g-bg text-g-text outline-none focus:border-google-blue mb-3"
           />
           <button
@@ -530,7 +534,7 @@ function EditList({
             disabled={savingTemplate || !templateName.trim()}
             className="w-full py-3 rounded-full bg-google-blue text-white text-sm font-medium border-none cursor-pointer disabled:opacity-50"
           >
-            {savingTemplate ? 'Saving…' : 'Save template'}
+            {savingTemplate ? tm.savingTemplate : tm.saveTemplate}
           </button>
         </Sheet>
       )}
@@ -545,7 +549,7 @@ function EditList({
 }
 
 // Simple modal: bottom sheet on mobile, centered card on larger screens
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+function Sheet({ title, onClose, children, closeLabel }: { title: string; onClose: () => void; children: React.ReactNode; closeLabel?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -554,10 +558,10 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <>
       <div onClick={onClose} className="fixed inset-0 bg-black/40 z-[299]" />
-      <div className="fixed z-[300] bg-g-surface shadow-google-3 p-5 left-0 right-0 bottom-0 rounded-t-2xl sm:left-1/2 sm:right-auto sm:bottom-auto sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:w-[460px]">
+      <div className="fixed z-[300] bg-g-surface shadow-google-3 p-5 left-0 right-0 bottom-0 rounded-t-2xl sm:right-auto sm:left-1/2 sm:bottom-auto sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:w-[460px]">
         <div className="flex items-center justify-between mb-3">
           <div className="text-base font-medium text-g-text">{title}</div>
-          <button onClick={onClose} aria-label="Close" className="text-g-text-3 bg-transparent border-none cursor-pointer p-1">
+          <button onClick={onClose} aria-label={closeLabel || 'Close'} className="text-g-text-3 bg-transparent border-none cursor-pointer p-1">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
           </button>
         </div>
