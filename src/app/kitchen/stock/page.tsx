@@ -215,8 +215,8 @@ export default function KitchenStockPage() {
                       {tk.categories[item.category as keyof typeof tk.categories] || item.category}
                     </span>
                     {isLow && (
-                      <span style={{ marginLeft: 8, background: 'var(--google-red-light)', color: '#d93025', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>
-                        ↓ low
+                      <span style={{ marginInlineStart: 8, background: 'var(--google-red-light)', color: '#d93025', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>
+                        ↓ {tk.lowStock}
                       </span>
                     )}
                   </div>
@@ -245,7 +245,7 @@ export default function KitchenStockPage() {
             <thead>
               <tr style={{ borderBottom: '1px solid var(--google-border)' }}>
                 {[tk.table.name, tk.table.category, tk.table.unit, tk.table.stock, tk.table.minStock, tk.table.unitCost, ''].map((h, i) => (
-                  <th key={i} style={{ padding: '12px 16px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase', letterSpacing: 0.5 }}>{h}</th>
+                  <th key={i} style={{ padding: '12px 16px', textAlign: 'start', fontSize: 12, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase', letterSpacing: 0.5 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -260,7 +260,7 @@ export default function KitchenStockPage() {
                   >
                     <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--google-text-primary)' }}>
                       {item.name}
-                      {item.nameAr && <div dir="rtl" lang="ar" style={{ fontSize: 13, fontWeight: 400, color: 'var(--google-text-secondary)', textAlign: 'left' }}>{item.nameAr}</div>}
+                      {item.nameAr && <div dir="rtl" lang="ar" style={{ fontSize: 13, fontWeight: 400, color: 'var(--google-text-secondary)', textAlign: 'start' }}>{item.nameAr}</div>}
                     </td>
                     <td style={{ padding: '12px 16px', color: 'var(--google-text-secondary)', fontSize: 13 }}>
                       <span style={{ background: 'var(--google-bg)', borderRadius: 12, padding: '3px 10px', fontSize: 12 }}>
@@ -271,8 +271,8 @@ export default function KitchenStockPage() {
                     <td style={{ padding: '12px 16px' }}>
                       <span style={{ fontWeight: 700, color: isLow ? '#d93025' : '#202124' }}>{item.currentStock}</span>
                       {isLow && (
-                        <span style={{ marginLeft: 6, background: 'var(--google-red-light)', color: '#d93025', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>
-                          ↓ low
+                        <span style={{ marginInlineStart: 6, background: 'var(--google-red-light)', color: '#d93025', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>
+                          ↓ {tk.lowStock}
                         </span>
                       )}
                     </td>

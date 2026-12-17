@@ -5,27 +5,18 @@ import { format } from '@/lib/dateFormat';
 import Link from 'next/link';
 import Pagination from '@/app/components/Pagination';
 import { usePagination } from '@/lib/usePagination';
+import { useT } from '@/lib/LanguageContext';
 
 const EVENT_TYPE_ICONS: Record<string, string> = {
   wedding: '💍', corporate: '🏢', birthday: '🎂',
   gala: '✨', conference: '🎤', buffet: '🍽️', other: '📋',
 };
 
-const EVENT_TYPE_LABELS: Record<string, string> = {
-  wedding: 'Wedding', corporate: 'Corporate', birthday: 'Birthday',
-  gala: 'Gala', conference: 'Conference', buffet: 'Buffet', other: 'Other',
-};
-
-const ASSIGNEE_ROLE_LABELS: Record<string, string> = {
-  manager: 'Manager', materials: 'Materials', kitchen: 'Kitchen',
-  staff: 'Staff', logistics: 'Logistics', other: 'Other',
-};
-
 // Find the responsibility the current user holds on an order (assignees.user is an unpopulated id).
-function myRole(order: any, userId: string): string | null {
+function myRole(order: any, userId: string, roleLabels: Record<string, string>): string | null {
   const entry = (order.assignees || []).find((a: any) => String(a.user) === String(userId));
   if (!entry) return null;
-  return ASSIGNEE_ROLE_LABELS[entry.role] || entry.role;
+  return roleLabels[entry.role] || entry.role;
 }
 
 function avatarColor(name = '') {
@@ -36,6 +27,9 @@ function avatarColor(name = '') {
 }
 
 export default function ManagerEventsPage() {
+  const t = useT();
+  const tm = (t as any).managerEvents;
+  const tet = (t as any).eventTypes;
   const [orders, setOrders] = useState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
@@ -76,17 +70,17 @@ export default function ManagerEventsPage() {
 
   return (
     <div className="max-w-[900px] mx-auto px-4 py-5 sm:px-6 sm:py-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-normal text-g-text m-0">My Events</h1>
+      <div className="mb-5 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-normal text-g-text m-0">{tm.title}</h1>
         <p className="mt-1 mb-0 text-sm text-g-text-2">
-          {total} event{total !== 1 ? 's' : ''} assigned to you
+          {tm.count(total)}
         </p>
       </div>
 
       {orders.length === 0 ? (
-        <div className="bg-g-surface rounded-2xl border border-g-border py-15 px-6 text-center">
+        <div className="bg-g-surface rounded-2xl border border-g-border py-12 sm:py-15 px-6 text-center">
           <div className="text-[40px] mb-3">📋</div>
-          <p className="text-base text-g-text-2 m-0">No events assigned to you yet.</p>
+          <p className="text-base text-g-text-2 m-0">{tm.empty}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -94,40 +88,73 @@ export default function ManagerEventsPage() {
             const sc = statusMap[order.status];
             const statusBg = sc?.color ? sc.color + '22' : 'var(--google-bg)';
             const statusFg = sc?.color || 'var(--google-text-secondary)';
+            const role = myRole(order, userId, tm.roles);
+            const eventTypeLabel = tet[order.eventType] || order.eventType;
+            const eventIcon = EVENT_TYPE_ICONS[order.eventType];
+            const eventDate = order.eventDate ? format(new Date(order.eventDate), 'dd MMM yyyy') : '—';
+            const sizeLabel = order.tableCount ? tm.tablesN(order.tableCount) : tm.guestsN(order.guestCount);
             return (
               <Link
                 key={order._id}
                 href={`/manager/events/${order._id}`}
                 className="no-underline block"
               >
-                <div className="bg-g-surface rounded-xl border border-g-border shadow-google-1 py-4 px-5 flex items-center gap-4 flex-wrap sm:flex-nowrap transition-shadow hover:shadow-google-2">
-                  <div
-                    className="w-[42px] h-[42px] rounded-full flex items-center justify-center text-white font-medium text-[17px] flex-shrink-0"
-                    style={{ background: avatarColor(order.clientName) }}
-                  >
-                    {(order.clientName || '?')[0].toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[15px] font-medium text-g-text mb-0.5">{order.clientName}</div>
-                    <div className="text-[13px] text-g-text-2">
-                      {EVENT_TYPE_ICONS[order.eventType]} {EVENT_TYPE_LABELS[order.eventType] || order.eventType}
-                      {' · '}
-                      {order.eventDate ? format(new Date(order.eventDate), 'dd MMM yyyy') : '—'}
-                      {' · '}
-                      {order.tableCount ? `${order.tableCount} tables` : `${order.guestCount} guests`}
+                <div className="bg-g-surface rounded-xl border border-g-border shadow-google-1 p-3 sm:py-4 sm:px-5 transition-shadow hover:shadow-google-2 active:shadow-google-2">
+                  {/* Top row: avatar + name/meta + chevron (chevron hidden on mobile) */}
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div
+                      className="w-10 h-10 sm:w-[42px] sm:h-[42px] rounded-full flex items-center justify-center text-white font-medium text-base sm:text-[17px] flex-shrink-0"
+                      style={{ background: avatarColor(order.clientName) }}
+                    >
+                      {(order.clientName || '?')[0].toUpperCase()}
                     </div>
-                  </div>
-                  {myRole(order, userId) && (
-                    <span className="rounded-full py-1 px-3 text-xs font-semibold flex-shrink-0 bg-google-blue-light text-google-blue">
-                      {myRole(order, userId)}
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[15px] font-medium text-g-text mb-0.5 truncate">{order.clientName}</div>
+                      {/* On mobile show a compact two-line meta so nothing overflows */}
+                      <div className="hidden sm:block text-[13px] text-g-text-2">
+                        {eventIcon} {eventTypeLabel}
+                        {' · '}
+                        {eventDate}
+                        {' · '}
+                        {sizeLabel}
+                      </div>
+                      <div className="sm:hidden text-[12px] text-g-text-2 leading-snug">
+                        <div className="truncate">{eventIcon} {eventTypeLabel} · {eventDate}</div>
+                        <div className="truncate">{sizeLabel}</div>
+                      </div>
+                    </div>
+                    {/* Desktop-only inline badges + chevron */}
+                    <span
+                      className="hidden sm:inline-flex rounded-full py-1 px-3 text-xs font-semibold flex-shrink-0"
+                      style={{ background: statusBg, color: statusFg }}
+                    >
+                      {sc?.label || order.status}
                     </span>
+                    {role && (
+                      <span className="hidden sm:inline-flex rounded-full py-1 px-3 text-xs font-semibold flex-shrink-0 bg-google-blue-light text-google-blue">
+                        {role}
+                      </span>
+                    )}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="hidden sm:block flex-shrink-0 text-g-text-3">
+                      <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+                    </svg>
+                  </div>
+                  {/* Mobile-only badge row below content */}
+                  {(role || sc?.label || order.status) && (
+                    <div className="sm:hidden flex flex-wrap gap-2 mt-3 ps-[52px]">
+                      <span
+                        className="rounded-full py-0.5 px-2.5 text-[11px] font-semibold"
+                        style={{ background: statusBg, color: statusFg }}
+                      >
+                        {sc?.label || order.status}
+                      </span>
+                      {role && (
+                        <span className="rounded-full py-0.5 px-2.5 text-[11px] font-semibold bg-google-blue-light text-google-blue">
+                          {role}
+                        </span>
+                      )}
+                    </div>
                   )}
-                  <span className="rounded-full py-1 px-3 text-xs font-semibold flex-shrink-0" style={{ background: statusBg, color: statusFg }}>
-                    {sc?.label || order.status}
-                  </span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0 text-g-text-3">
-                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
-                  </svg>
                 </div>
               </Link>
             );

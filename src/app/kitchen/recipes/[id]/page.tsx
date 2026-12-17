@@ -45,7 +45,7 @@ export default function KitchenRecipeDetailPage({ params }: { params: { id: stri
   const [toast, setToast] = useState('');
   const [deleteDialog, setDeleteDialog] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => {
     fetch('/api/kitchen/stock')
       .then(r => r.ok ? r.json() : { items: [] })
       .then((d: any) => setAllStockItems(d.items ?? []));
@@ -247,7 +247,7 @@ export default function KitchenRecipeDetailPage({ params }: { params: { id: stri
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--google-border)' }}>
                   {[tk.ingredients.stockItem, tk.ingredients.quantity, tk.ingredients.unit, tk.ingredients.availability, editing ? '' : null].filter(Boolean).map((h, i) => (
-                    <th key={i} style={{ padding: '8px 12px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase' }}>{h}</th>
+                    <th key={i} style={{ padding: '8px 12px', textAlign: 'start', fontSize: 11, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase' }}>{h}</th>
                   ))}
                 </tr>
               </thead>

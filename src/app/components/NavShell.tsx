@@ -52,7 +52,7 @@ export default function NavShell({ children }: NavShellProps) {
       </header>
       <SubNav />
       <SideNav />
-      <main style={{ marginTop: 104, marginLeft: 64 }} className="flex-1 sidenav-main">
+      <main style={{ marginTop: 104, marginInlineStart: 64 }} className="flex-1 sidenav-main">
         {children}
       </main>
     </div>

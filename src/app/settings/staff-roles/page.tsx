@@ -176,7 +176,7 @@ export default function StaffRolesSettingsPage() {
               <tr className="border-b border-g-border bg-g-bg">
                 {[tr.table.label, tr.table.key, tr.table.status, tr.table.actions].map((h, i) => (
                   <th key={h} className="py-2.5 px-4 text-xs text-g-text-2 font-medium"
-                    style={{ textAlign: i >= 2 ? 'center' : 'left'}}>
+                    style={{ textAlign: i >= 2 ? 'center' : 'start'}}>
                     {h}
                   </th>
                 ))}

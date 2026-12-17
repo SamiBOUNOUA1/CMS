@@ -12,16 +12,6 @@ const EVENT_TYPE_ICONS: Record<string, string> = {
   gala: '✨', conference: '🎤', buffet: '🍽️', other: '📋',
 };
 
-const EVENT_TYPE_LABELS: Record<string, string> = {
-  wedding: 'Wedding', corporate: 'Corporate', birthday: 'Birthday',
-  gala: 'Gala', conference: 'Conference', buffet: 'Buffet', other: 'Other',
-};
-
-const ASSIGNEE_ROLE_LABELS: Record<string, string> = {
-  manager: 'Manager', materials: 'Materials', kitchen: 'Kitchen',
-  staff: 'Staff', logistics: 'Logistics', other: 'Other',
-};
-
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -34,6 +24,8 @@ function Field({ label, value }: { label: string; value: string }) {
 export default function ManagerEventDetailPage() {
   const { id } = useParams() as { id: string };
   const t = useT();
+  const tm = (t as any).managerEvents;
+  const tet = (t as any).eventTypes;
   const [order, setOrder] = useState<any>(null);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
@@ -68,8 +60,8 @@ export default function ManagerEventDetailPage() {
   if (notFound || !order) {
     return (
       <div className="max-w-[600px] mx-auto py-15 px-6 text-center">
-        <p className="text-base text-g-text-2">Event not found or not assigned to you.</p>
-        <Link href="/manager/events" className="text-google-blue text-sm">← Back to My Events</Link>
+        <p className="text-base text-g-text-2">{tm.notFound}</p>
+        <Link href="/manager/events" className="text-google-blue text-sm">{tm.backToList}</Link>
       </div>
     );
   }
@@ -79,14 +71,14 @@ export default function ManagerEventDetailPage() {
   const statusBg = sc?.color ? sc.color + '22' : 'var(--google-bg)';
   const statusFg = sc?.color || 'var(--google-text-secondary)';
   const myEntry = (order.assignees || []).find((a: any) => String(a.user) === String(userId));
-  const myRoleLabel = myEntry ? (ASSIGNEE_ROLE_LABELS[myEntry.role] || myEntry.role) : null;
+  const myRoleLabel = myEntry ? (tm.roles[myEntry.role] || myEntry.role) : null;
   const canSeeMaterials = perms.manage_event_materials || perms.check_event_materials;
   const canSeeFlow = perms.update_flow_status;
 
   return (
     <div className="max-w-[720px] mx-auto px-4 py-5 sm:px-6 sm:py-8">
       <Link href="/manager/events" className="text-[13px] text-google-blue no-underline inline-flex items-center gap-1 mb-5">
-        ← My Events
+        {tm.back}
       </Link>
 
       {/* Client + status header */}
@@ -114,13 +106,13 @@ export default function ManagerEventDetailPage() {
       {/* Event details */}
       <div className="bg-g-surface rounded-2xl border border-g-border shadow-google-1 mb-4 py-5 px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-          <Field label="Event type" value={`${EVENT_TYPE_ICONS[order.eventType] || ''} ${EVENT_TYPE_LABELS[order.eventType] || order.eventType}`} />
-          <Field label="Event date" value={order.eventDate ? format(new Date(order.eventDate), 'EEEE, dd MMM yyyy') : '—'} />
-          <Field label="Guests" value={order.tableCount ? `${order.tableCount} tables (~${order.guestCount} guests)` : `${order.guestCount} guests`} />
-          <Field label="Start time" value={order.startTime || '—'} />
+          <Field label={tm.fields.eventType} value={`${EVENT_TYPE_ICONS[order.eventType] || ''} ${tet[order.eventType] || order.eventType}`} />
+          <Field label={tm.fields.eventDate} value={order.eventDate ? format(new Date(order.eventDate), 'EEEE, dd MMM yyyy') : '—'} />
+          <Field label={tm.fields.guests} value={order.tableCount ? tm.tables(order.tableCount, order.guestCount) : tm.guestsN(order.guestCount)} />
+          <Field label={tm.fields.startTime} value={order.startTime || '—'} />
           {order.notes && (
             <div className="sm:col-span-2">
-              <Field label="Notes" value={order.notes} />
+              <Field label={tm.fields.notes} value={order.notes} />
             </div>
           )}
         </div>
@@ -145,8 +137,8 @@ export default function ManagerEventDetailPage() {
             </svg>
           </div>
           <div>
-            <div className="text-base font-medium text-g-text">Materials list</div>
-            <div className="text-[13px] text-g-text-2 mt-0.5">Check the items needed for this event</div>
+            <div className="text-base font-medium text-g-text">{tm.materialsTitle}</div>
+            <div className="text-[13px] text-g-text-2 mt-0.5">{tm.materialsHint}</div>
           </div>
         </div>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-g-text-3">
@@ -168,8 +160,8 @@ export default function ManagerEventDetailPage() {
               </svg>
             </div>
             <div>
-              <div className="text-base font-medium text-white">Event Flow</div>
-              <div className="text-[13px] text-white/80 mt-0.5">View and update workflow steps</div>
+              <div className="text-base font-medium text-white">{tm.flowTitle}</div>
+              <div className="text-[13px] text-white/80 mt-0.5">{tm.flowHint}</div>
             </div>
           </div>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="rgba(255,255,255,.8)">
@@ -178,7 +170,7 @@ export default function ManagerEventDetailPage() {
         </Link>
       ) : (
         <div className="bg-g-surface rounded-2xl border border-g-border py-5 px-6 text-center text-g-text-2 text-sm">
-          Event flow not yet available — the event has not been created for this order.
+          {tm.flowNotReady}
         </div>
       ))}
     </div>

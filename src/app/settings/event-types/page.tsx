@@ -313,7 +313,7 @@ export default function EventTypesSettingsPage() {
                   <tr className="border-b border-g-border bg-g-bg">
                     {[te.table.label, te.table.countMode, te.table.tableCapacity, te.table.status, te.table.actions].map((h, i) => (
                       <th key={h} className="py-2.5 px-4 text-xs text-g-text-2 font-medium"
-                        style={{ textAlign: i >= 3 ? 'center' : 'left'}}>
+                        style={{ textAlign: i >= 3 ? 'center' : 'start'}}>
                         {h}
                       </th>
                     ))}

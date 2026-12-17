@@ -320,7 +320,7 @@ export default function AppNav() {
                               color: srActive ? mod.color : 'var(--google-text-secondary)',
                               fontWeight: srActive ? 600 : 400,
                               background: srActive ? `${mod.color}14` : 'transparent',
-                              borderLeft: srActive ? `3px solid ${mod.color}` : '3px solid transparent',
+                              borderInlineStart: srActive ? `3px solid ${mod.color}` : '3px solid transparent',
                             }}
                           >
                             {srLabel}

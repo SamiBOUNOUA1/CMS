@@ -722,10 +722,10 @@ export default function OrderDetailPage() {
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: "'Google Sans'" }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--google-border)' }}>
-                        <th style={{ textAlign: 'left', padding: '4px 8px 4px 0', color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqIngredient}</th>
-                        <th style={{ textAlign: 'right', padding: '4px 8px', color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqNeeded}</th>
-                        <th style={{ textAlign: 'right', padding: '4px 8px', color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqInStock}</th>
-                        <th style={{ textAlign: 'right', padding: '4px 0 4px 8px', color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqToAdd}</th>
+                        <th style={{ textAlign: 'start', paddingBlock: '4px', paddingInlineStart: 0, paddingInlineEnd: 8, color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqIngredient}</th>
+                        <th style={{ textAlign: 'end', padding: '4px 8px', color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqNeeded}</th>
+                        <th style={{ textAlign: 'end', padding: '4px 8px', color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqInStock}</th>
+                        <th style={{ textAlign: 'end', paddingBlock: '4px', paddingInlineStart: 8, paddingInlineEnd: 0, color: 'var(--google-text-tertiary)', fontWeight: 500, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{td.kitchenReqToAdd}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -733,10 +733,10 @@ export default function OrderDetailPage() {
                         const sufficient = ing.currentStock >= ing.needed;
                         return (
                           <tr key={ing.stockItemId} style={{ borderBottom: '1px solid var(--google-border)' }}>
-                            <td style={{ padding: '7px 8px 7px 0', color: 'var(--google-text-primary)' }}>{ing.name}</td>
-                            <td style={{ textAlign: 'right', padding: '7px 8px', color: 'var(--google-text-secondary)' }}>{ing.needed} {ing.unit}</td>
-                            <td style={{ textAlign: 'right', padding: '7px 8px', color: sufficient ? 'var(--google-green)' : 'var(--google-yellow)', fontWeight: 500 }}>{ing.currentStock} {ing.unit}</td>
-                            <td style={{ textAlign: 'right', padding: '7px 0 7px 8px', color: ing.toAdd > 0 ? 'var(--google-red)' : 'var(--google-green)', fontWeight: 600 }}>
+                            <td style={{ paddingBlock: '7px', paddingInlineStart: 0, paddingInlineEnd: 8, color: 'var(--google-text-primary)' }}>{ing.name}</td>
+                            <td style={{ textAlign: 'end', padding: '7px 8px', color: 'var(--google-text-secondary)' }}>{ing.needed} {ing.unit}</td>
+                            <td style={{ textAlign: 'end', padding: '7px 8px', color: sufficient ? 'var(--google-green)' : 'var(--google-yellow)', fontWeight: 500 }}>{ing.currentStock} {ing.unit}</td>
+                            <td style={{ textAlign: 'end', paddingBlock: '7px', paddingInlineStart: 8, paddingInlineEnd: 0, color: ing.toAdd > 0 ? 'var(--google-red)' : 'var(--google-green)', fontWeight: 600 }}>
                               {ing.toAdd > 0 ? `+ ${ing.toAdd} ${ing.unit}` : '—'}
                             </td>
                           </tr>

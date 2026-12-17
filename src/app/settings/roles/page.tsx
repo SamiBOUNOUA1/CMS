@@ -148,7 +148,7 @@ export default function RolesPage() {
   };
 
   if (loading) {
-    return <p className="text-g-text-2 text-sm">Loading…</p>;
+    return <p className="text-g-text-2 text-sm">{t.permissions.loading}</p>;
   }
 
   return (

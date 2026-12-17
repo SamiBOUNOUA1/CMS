@@ -256,7 +256,7 @@ export default function KitchenStockItemPage({ params }: { params: { id: string 
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--google-border)' }}>
                   {[tk.adjTable.date, tk.adjTable.type, tk.adjTable.qty, tk.adjTable.by, tk.adjTable.notes].map((h, i) => (
-                    <th key={i} style={{ padding: '8px 12px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase' }}>{h}</th>
+                    <th key={i} style={{ padding: '8px 12px', textAlign: 'start', fontSize: 11, fontWeight: 600, color: 'var(--google-text-secondary)', textTransform: 'uppercase' }}>{h}</th>
                   ))}
                 </tr>
               </thead>

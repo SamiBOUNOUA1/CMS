@@ -199,7 +199,7 @@ function Sidebar({ groups, pathname, onNavigate }: { groups: NavGroup[]; pathnam
                       fontWeight: active ? 600 : 400,
                       color: active ? '#1a73e8' : 'var(--google-text-primary)',
                       background: active ? 'var(--google-blue-light)' : 'transparent',
-                      borderLeft: active ? '3px solid #1a73e8' : '3px solid transparent',
+                      borderInlineStart: active ? '3px solid #1a73e8' : '3px solid transparent',
                     }}
                   >
                     <span className="flex flex-shrink-0" style={{ color: active ? '#1a73e8' : 'var(--google-text-secondary)' }}>
@@ -248,9 +248,10 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
       </aside>
 
       {/* ── Mobile: top bar ──────────────────────────────────────────────────── */}
+      {/* Stays below the global AppNav (z-50) so it can never cover the app chrome. */}
       <div
         className="flex sm:hidden fixed start-0 end-0 bg-g-surface border-b border-g-border items-center gap-3 py-2.5 px-4"
-        style={{ top: 104, zIndex: 80 }}
+        style={{ top: 104, zIndex: 30 }}
       >
         <button
           onClick={() => setMobileOpen(true)}

@@ -174,7 +174,7 @@ export default function PaymentReceiptPage() {
         <hr className="pdf-rule-thin" style={{ marginTop: 3 }} />
 
         <div className="receipt-client-event flex gap-0 mt-4 pb-1">
-          <div className="flex-1 pe-6" style={{ borderRight: '1px solid #e8e0d0' }}>
+          <div className="flex-1 pe-6" style={{ borderInlineEnd: '1px solid #e8e0d0' }}>
             <p style={pdfLabel}>{tr.client}</p>
             <p style={{ margin: 0, fontFamily: docFont, fontSize: '11pt', color: '#1a1a1a' }}>{clientName}</p>
             {clientEmail && <p style={{ margin: '2px 0 0', fontFamily: docFont, fontSize: '8.5pt', color: '#6b5e4e' }}>{clientEmail}</p>}
@@ -249,10 +249,10 @@ export default function PaymentReceiptPage() {
                   <span style={{ fontFamily: docFont, fontSize: '10pt', fontWeight: 'bold', color: '#6b5e4e' }}>{formatCurrency(groupTotal, currency)}</span>
                 </div>
                 {(g.items || []).map((item: any, i: number) => (
-                  <div key={i} className="ps-3.5 ms-2" style={{ borderLeft: '2px solid #e8e0d0', marginBottom: i < g.items.length - 1 ? 6 : 0 }}>
+                  <div key={i} className="ps-3.5 ms-2" style={{ borderInlineStart: '2px solid #e8e0d0', marginBottom: i < g.items.length - 1 ? 6 : 0 }}>
                     <div className="flex justify-between items-baseline py-1 px-2">
                       <span style={{ fontFamily: docFont, fontSize: '9pt', color: '#1a1a1a' }}>{item.name}</span>
-                      <span style={{ fontFamily: docFont, fontSize: '8.5pt', color: '#9a8c7a', whiteSpace: 'nowrap', marginLeft: 12 }}>×{g.count}</span>
+                      <span style={{ fontFamily: docFont, fontSize: '8.5pt', color: '#9a8c7a', whiteSpace: 'nowrap', marginInlineStart: 12 }}>×{g.count}</span>
                     </div>
                     {item.subItems?.length > 0 && (
                       <div className="ps-2 pb-1">
@@ -267,7 +267,7 @@ export default function PaymentReceiptPage() {
                           <div key={oi} className="flex justify-between" style={{ fontFamily: docFont, fontSize: '8pt', color: '#6b5e4e' }}>
                             <span>+ {o.name}</span>
                             {layout.showOptionPrices && (
-                              <span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{formatCurrency(Number(o.price) || 0, currency)}</span>
+                              <span style={{ whiteSpace: 'nowrap', marginInlineStart: 12 }}>{formatCurrency(Number(o.price) || 0, currency)}</span>
                             )}
                           </div>
                         ))}
@@ -290,7 +290,7 @@ export default function PaymentReceiptPage() {
             <thead>
               <tr style={{ borderBottom: '1px solid #e8e0d0' }}>
                 {[tr.role, tr.count, tr.hours, tr.rate, tr.total].map((h: string, i: number) => (
-                  <th key={i} style={{ textAlign: i >= 1 ? 'right' : 'left', padding: '6px 8px', fontSize: '7.5pt', color: '#9a8c7a', fontWeight: 'normal', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{h}</th>
+                  <th key={i} style={{ textAlign: i >= 1 ? 'end' : 'start', padding: '6px 8px', fontSize: '7.5pt', color: '#9a8c7a', fontWeight: 'normal', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -298,10 +298,10 @@ export default function PaymentReceiptPage() {
               {order.staffAssignments.map((sa: any, i: number) => (
                 <tr key={i} style={{ borderBottom: '1px solid #f1ece3' }}>
                   <td style={{ padding: '7px 8px', color: '#1a1a1a', textTransform: 'capitalize' }}>{(sa.role || '').replace('-', ' ')}</td>
-                  <td style={{ padding: '7px 8px', textAlign: 'right', color: '#6b5e4e' }}>{sa.count}</td>
-                  <td style={{ padding: '7px 8px', textAlign: 'right', color: '#6b5e4e' }}>{sa.hours}h</td>
-                  <td style={{ padding: '7px 8px', textAlign: 'right', color: '#6b5e4e' }}>{formatCurrency(sa.ratePerHour, currency)}</td>
-                  <td style={{ padding: '7px 8px', textAlign: 'right', color: '#1a1a1a', fontWeight: 'bold' }}>
+                  <td style={{ padding: '7px 8px', textAlign: 'end', color: '#6b5e4e' }}>{sa.count}</td>
+                  <td style={{ padding: '7px 8px', textAlign: 'end', color: '#6b5e4e' }}>{sa.hours}h</td>
+                  <td style={{ padding: '7px 8px', textAlign: 'end', color: '#6b5e4e' }}>{formatCurrency(sa.ratePerHour, currency)}</td>
+                  <td style={{ padding: '7px 8px', textAlign: 'end', color: '#1a1a1a', fontWeight: 'bold' }}>
                     {formatCurrency(Number(sa.count) * Number(sa.hours) * Number(sa.ratePerHour), currency)}
                   </td>
                 </tr>

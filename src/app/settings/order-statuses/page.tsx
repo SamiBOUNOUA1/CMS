@@ -208,7 +208,7 @@ export default function OrderStatusesSettingsPage() {
           <div style={{ flex: 1, textAlign: 'center' }}>{ts.table.color}</div>
           <div style={{ flex: 2, textAlign: 'center' }}>{ts.table.trigger}</div>
           <div style={{ flex: 1, textAlign: 'center' }}>{ts.table.system}</div>
-          <div style={{ flex: 1, textAlign: 'right' }}>{ts.table.actions}</div>
+          <div style={{ flex: 1, textAlign: 'end' }}>{ts.table.actions}</div>
         </div>
 
         {loading ? (
@@ -237,20 +237,20 @@ export default function OrderStatusesSettingsPage() {
                   <button
                     onClick={() => handleSetTrigger(status)}
                     className="text-xs text-google-blue border border-g-border rounded-full py-1 px-3 bg-g-surface cursor-pointer"
-                   
+
                   >
-                    Set as trigger
+                    {ts.setAsTrigger}
                   </button>
                 )}
               </div>
               <div style={{ flex: 1, textAlign: 'center' }}>
                 {status.isSystem ? (
-                  <span className="text-xs text-g-text-3">System</span>
+                  <span className="text-xs text-g-text-3">{ts.systemStatus}</span>
                 ) : (
                   <span className="text-xs text-g-text-2">—</span>
                 )}
               </div>
-              <div style={{ flex: 1, textAlign: 'right' }}>
+              <div style={{ flex: 1, textAlign: 'end' }}>
                 {!status.isSystem && (
                   <button
                     onClick={() => handleDelete(status)}

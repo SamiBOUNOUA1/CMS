@@ -135,7 +135,7 @@ export default function CatalogPage() {
 }
 
 // ── Products tab ──────────────────────────────────────────────────────────────
-function ProductsTab({ tp, currency }: { t: ReturnType<typeof useT>; tc: ReturnType<typeof useT>['catalog']; tp: ReturnType<typeof useT>['catalog']['products']; currency: string }) {
+function ProductsTab({ tc, tp, currency }: { t: ReturnType<typeof useT>; tc: ReturnType<typeof useT>['catalog']; tp: ReturnType<typeof useT>['catalog']['products']; currency: string }) {
   const [products, setProducts]   = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [recipes, setRecipes]     = useState<Recipe[]>([]);
@@ -495,7 +495,7 @@ function ProductsTab({ tp, currency }: { t: ReturnType<typeof useT>; tc: ReturnT
 
       {/* Product list */}
       {loading ? (
-        <p className="text-g-text-2 text-sm">Loading…</p>
+        <p className="text-g-text-2 text-sm">{tc.loading}</p>
       ) : products.length === 0 ? (
         <div className="text-center py-12 text-g-text-2 text-sm">{tp.noProducts}</div>
       ) : filteredProducts.length === 0 ? (

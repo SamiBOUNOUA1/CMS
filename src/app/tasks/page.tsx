@@ -18,8 +18,8 @@ function getDeadlineStyle(task: Task): React.CSSProperties {
   const now = Date.now();
   const due = new Date(task.scheduledDate).getTime();
   const oneDay = 86400000;
-  if (due < now) return { background: 'var(--google-red-light)', borderLeft: '3px solid #d93025' };
-  if (due - now <= oneDay) return { background: 'var(--google-yellow-light)', borderLeft: '3px solid #f9ab00' };
+  if (due < now) return { background: 'var(--google-red-light)', borderInlineStart: '3px solid #d93025' };
+  if (due - now <= oneDay) return { background: 'var(--google-yellow-light)', borderInlineStart: '3px solid #f9ab00' };
   return {};
 }
 
