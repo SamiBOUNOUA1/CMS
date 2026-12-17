@@ -3,6 +3,7 @@
 // and the payments route (which auto-confirms on the first payment) so the two can't drift.
 import { Client, CompanySettings, Event, OrderStatusConfig, FlowTemplate } from '@/lib/models';
 import { isDeadStatus } from '@/lib/deadStatus';
+import { instanceFromTemplate } from '@/lib/flowActions';
 
 const DEFAULT_STATUSES = [
   { name: 'new',       label: 'New',       color: '#5f6368', triggerEvent: false, isSystem: true, sortOrder: 0 },
@@ -64,11 +65,6 @@ export async function applyStatusEventTrigger(order, statusName) {
   if (!statusConfig?.triggerEvent || order.event) return;
 
   const template = await FlowTemplate.findOne({ eventTypeKey: order.eventType, isActive: true }).lean();
-  const instanceSteps = template?.steps?.length
-    ? template.steps
-        .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map((s, i) => ({ label: s.label, description: s.description || '', sortOrder: i, status: 'pending' }))
-    : [];
 
   const event = await Event.create({
     client: await ensureClient(order),
@@ -80,9 +76,7 @@ export async function applyStatusEventTrigger(order, statusName) {
     eventLocation: order.eventLocation,
     notes: order.notes,
     status: 'confirmed',
-    flowInstance: template
-      ? { templateId: template._id, templateName: template.name, steps: instanceSteps }
-      : { steps: [] },
+    flowInstance: instanceFromTemplate(template),
   });
   order.event = event._id;
 }
