@@ -8,6 +8,7 @@ import { getAuth, requirePermission, requireAnyPermission } from '@/lib/requireA
 import { safeRegex } from '@/lib/security';
 import { lineGroupsTotal, normalizeLineGroups } from '@/lib/pricing';
 import { serverError } from '@/lib/logger';
+import { instanceFromTemplate } from '@/lib/flowActions';
 import { parsePagination, pageMeta } from '@/lib/pagination';
 
 const ORDER_SORTS = {
@@ -150,17 +151,8 @@ async function POST_(request: NextRequest) {
 
     // Auto-populate flow instance from active template for this event type
     const template = await FlowTemplate.findOne({ eventTypeKey: body.eventType, isActive: true }).lean();
-    if (template && template.steps?.length) {
-      const instanceSteps = template.steps
-        .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map((s, i) => ({ label: s.label, description: s.description || '', sortOrder: i, status: 'pending' }));
-      await Order.findByIdAndUpdate(order._id, {
-        $set: {
-          'flowInstance.templateId': template._id,
-          'flowInstance.templateName': template.name,
-          'flowInstance.steps': instanceSteps,
-        },
-      });
+    if (template && (template.steps?.length || template.milestones?.length)) {
+      await Order.findByIdAndUpdate(order._id, { $set: { flowInstance: instanceFromTemplate(template) } });
     }
 
     await logActivity({

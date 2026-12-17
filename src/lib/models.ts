@@ -258,12 +258,22 @@ const menuPackageSchema = new Schema(
 menuPackageSchema.plugin(tenantPlugin);
 export const MenuPackage = models.MenuPackage || model('MenuPackage', menuPackageSchema);
 
+// ── FLOW MILESTONE (embedded in FlowTemplate and flow instances) ─────────────
+// A named point in the event day (e.g. Breakfast 08:00) that groups flow steps.
+// Steps reference it via `milestone`; steps with null milestone are "General".
+const flowMilestoneSchema = new Schema({
+  label:     { type: String, required: true, trim: true },
+  time:      { type: String, default: '', trim: true }, // HH:mm, optional
+  sortOrder: { type: Number, default: 0 },
+}, { _id: true });
+
 // ── FLOW INSTANCE STEP (embedded in Event and Order) ─────────────────────────
 const flowInstanceStepSchema = new Schema({
   label:       { type: String, required: true, trim: true },
   description: { type: String, default: '', trim: true },
   sortOrder:   { type: Number, default: 0 },
   status:      { type: String, enum: ['pending', 'in_progress', 'completed', 'skipped'], default: 'pending' },
+  milestone:   { type: Schema.Types.ObjectId, default: null },
 }, { _id: true });
 
 // ── EVENT ─────────────────────────────────────────────────────────────────────
@@ -298,6 +308,7 @@ const eventSchema = new Schema(
     flowInstance: {
       templateId:   { type: Schema.Types.ObjectId, ref: 'FlowTemplate' },
       templateName: { type: String, default: '' },
+      milestones:   [flowMilestoneSchema],
       steps:        [flowInstanceStepSchema],
     },
   },
@@ -324,11 +335,13 @@ const flowTemplateStepSchema = new Schema({
   label:       { type: String, required: true, trim: true },
   description: { type: String, default: '', trim: true },
   sortOrder:   { type: Number, default: 0 },
+  milestone:   { type: Schema.Types.ObjectId, default: null },
 }, { _id: true });
 
 const flowTemplateSchema = new Schema({
   eventTypeKey: { type: String, required: true, trim: true, lowercase: true },
   name:         { type: String, required: true, trim: true },
+  milestones:   [flowMilestoneSchema],
   steps:        [flowTemplateStepSchema],
   isActive:     { type: Boolean, default: true },
   sortOrder:    { type: Number, default: 0 },
@@ -452,6 +465,7 @@ const orderSchema = new Schema(
     flowInstance: {
       templateId:   { type: Schema.Types.ObjectId, ref: 'FlowTemplate' },
       templateName: { type: String, default: '' },
+      milestones:   [flowMilestoneSchema],
       steps:        [flowInstanceStepSchema],
     },
   },
