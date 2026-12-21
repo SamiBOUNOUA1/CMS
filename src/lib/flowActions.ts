@@ -111,6 +111,20 @@ export function applyFlowAction(flow, body, perms) {
       step.sortOrder = nextSortOrder(flow.steps);
       return { ok: true };
     }
+    case 'update_step': {
+      if (!canManage) return fail('Forbidden', 403);
+      const step = findStep(body.stepId);
+      if (!step) return fail('Step not found', 404);
+      if (body.label !== undefined) {
+        const label = String(body.label || '').trim();
+        if (!label) return fail('Step label is required');
+        step.label = label;
+      }
+      if (body.description !== undefined) {
+        step.description = String(body.description || '').trim();
+      }
+      return { ok: true };
+    }
     case 'update_status': {
       if (!perms?.update_flow_status) return fail('Forbidden', 403);
       if (!VALID_STATUSES.includes(body.status)) return fail('Invalid status');
@@ -138,6 +152,15 @@ export function applyFlowAction(flow, body, perms) {
       applyMilestoneOrder(moveMilestone(plainMilestones(), String(body.milestoneId), dir));
       return { ok: true };
     }
+    case 'reorder_milestones': {
+      if (!canManage) return fail('Forbidden', 403);
+      const orderMap = Object.fromEntries((body.milestones || []).map(m => [String(m._id), m.sortOrder]));
+      flow.milestones.forEach(m => {
+        if (orderMap[String(m._id)] !== undefined) m.sortOrder = orderMap[String(m._id)];
+      });
+      flow.milestones.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+      return { ok: true };
+    }
     case 'update_milestone': {
       if (!canManage) return fail('Forbidden', 403);
       const m = findMilestone(body.milestoneId);
@@ -160,6 +183,15 @@ export function applyFlowAction(flow, body, perms) {
       if (!findMilestone(id)) return fail('Milestone not found', 404);
       flow.steps.forEach(s => { if (String(s.milestone) === id) s.milestone = null; });
       flow.milestones = flow.milestones.filter(m => String(m._id) !== id);
+      return { ok: true };
+    }
+    case 'save_layout': {
+      if (!canManage) return fail('Forbidden', 403);
+      const isPos = p => p && Number.isFinite(p.x) && Number.isFinite(p.y);
+      const msMap = Object.fromEntries((body.milestones || []).map(m => [String(m._id), m.position]));
+      const stMap = Object.fromEntries((body.steps || []).map(s => [String(s._id), s.position]));
+      flow.milestones.forEach(m => { const p = msMap[String(m._id)]; if (isPos(p)) m.position = { x: p.x, y: p.y }; });
+      flow.steps.forEach(s => { const p = stMap[String(s._id)]; if (isPos(p)) s.position = { x: p.x, y: p.y }; });
       return { ok: true };
     }
     default:

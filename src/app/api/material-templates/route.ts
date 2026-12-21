@@ -14,7 +14,11 @@ async function GET_(request: NextRequest) {
     await connectDB();
     const templates = await MaterialTemplate.find()
       .sort({ name: 1 })
-      .populate('items.inventoryItem', 'name imageUrl unit')
+      .populate({
+        path: 'items.inventoryItem',
+        select: 'name imageUrl unit category',
+        populate: { path: 'category', select: 'name color' },
+      })
       .lean();
     return NextResponse.json({ templates: templates.map(withLiveItems) });
   } catch (err: unknown) {
@@ -38,7 +42,11 @@ async function POST_(request: NextRequest) {
       items: sanitizeItems(body.items),
     });
     const template = await MaterialTemplate.findById(created._id)
-      .populate('items.inventoryItem', 'name imageUrl unit')
+      .populate({
+        path: 'items.inventoryItem',
+        select: 'name imageUrl unit category',
+        populate: { path: 'category', select: 'name color' },
+      })
       .lean();
     return NextResponse.json({ template: withLiveItems(template) }, { status: 201 });
   } catch (err: unknown) {

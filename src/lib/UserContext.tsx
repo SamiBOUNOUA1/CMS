@@ -14,6 +14,7 @@ export interface SubRoute {
   labelAr?: string;
   permission?: string;
   anyPermission?: string[];
+  hideIfPermission?: string;
 }
 
 export interface AppModule {
@@ -27,6 +28,7 @@ export interface AppModule {
   permissions: string[];
   routes: string[];
   primaryRoute: string;
+  landingRoute?: string;
   subRoutes: SubRoute[];
 }
 

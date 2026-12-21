@@ -265,6 +265,7 @@ const flowMilestoneSchema = new Schema({
   label:     { type: String, required: true, trim: true },
   time:      { type: String, default: '', trim: true }, // HH:mm, optional
   sortOrder: { type: Number, default: 0 },
+  position:  { x: { type: Number }, y: { type: Number } }, // canvas layout, optional
 }, { _id: true });
 
 // ── FLOW INSTANCE STEP (embedded in Event and Order) ─────────────────────────
@@ -274,6 +275,7 @@ const flowInstanceStepSchema = new Schema({
   sortOrder:   { type: Number, default: 0 },
   status:      { type: String, enum: ['pending', 'in_progress', 'completed', 'skipped'], default: 'pending' },
   milestone:   { type: Schema.Types.ObjectId, default: null },
+  position:    { x: { type: Number }, y: { type: Number } }, // canvas layout, optional
 }, { _id: true });
 
 // ── EVENT ─────────────────────────────────────────────────────────────────────

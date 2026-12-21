@@ -107,6 +107,22 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
       if (!permissions.manage_order_statuses) return forbidden(request);
     }
 
+    // Order-management landing page sits under its own namespace so the strict
+    // view_orders check on /orders/* doesn't lock out users who only have
+    // sibling perms (view_invoices, view_calendar, etc.). Admit anyone with any
+    // of the module's declared permissions.
+    if (pathname.startsWith('/order-management')) {
+      if (!permissions.view_orders
+          && !permissions.view_customers
+          && !permissions.view_invoices
+          && !permissions.view_calendar
+          && !permissions.update_flow_status
+          && !permissions.manage_event_materials
+          && !permissions.check_event_materials) {
+        return forbidden(request);
+      }
+    }
+
     if (pathname.startsWith('/orders') || pathname.startsWith('/calculator')) {
       if (!permissions.view_orders) return forbidden(request);
     }

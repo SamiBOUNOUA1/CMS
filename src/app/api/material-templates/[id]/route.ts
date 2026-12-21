@@ -8,7 +8,11 @@ import { sanitizeItems, withLiveItems } from '@/lib/materialTemplates';
 
 async function loadTemplate(id: string) {
   return MaterialTemplate.findById(id)
-    .populate('items.inventoryItem', 'name imageUrl unit')
+    .populate({
+      path: 'items.inventoryItem',
+      select: 'name imageUrl unit category',
+      populate: { path: 'category', select: 'name color' },
+    })
     .lean();
 }
 
