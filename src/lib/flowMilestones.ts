@@ -4,11 +4,14 @@
 
 export type StepStatus = 'pending' | 'in_progress' | 'completed' | 'skipped';
 
+export interface XY { x: number; y: number; }
+
 export interface FlowMilestone {
   _id: string;
   label: string;
   time?: string;
   sortOrder?: number;
+  position?: XY;
 }
 
 export interface FlowStep {
@@ -18,6 +21,7 @@ export interface FlowStep {
   sortOrder?: number;
   status?: StepStatus;
   milestone?: string | null;
+  position?: XY;
 }
 
 export interface FlowLike<S extends FlowStep = FlowStep> {

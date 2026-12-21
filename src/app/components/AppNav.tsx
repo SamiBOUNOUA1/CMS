@@ -8,7 +8,7 @@ import { useTheme } from '@/lib/ThemeContext';
 import { useUser } from '@/lib/UserContext';
 import ThemeSwitch, { THEME_OPTIONS } from './ThemeSwitch';
 import NotificationBell from './NotificationBell';
-import { localized } from '@/lib/modules';
+import { localized, getModuleLandingHref, isSubRouteVisible } from '@/lib/modules';
 
 const ModuleClipboardIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -287,14 +287,11 @@ export default function AppNav() {
                   const IconComp = MODULE_ICON_MAP[mod.icon] ?? ModuleClipboardIcon;
                   const isModActive = mod.routes.some(r => pathname.startsWith(r));
                   const modLabel = localized(mod, 'name', lang);
-                  const visibleSubRoutes = (mod.subRoutes ?? []).filter(sr =>
-                    (!sr.permission || perms[sr.permission]) &&
-                    (!sr.anyPermission || sr.anyPermission.some(p => perms[p]))
-                  );
+                  const visibleSubRoutes = (mod.subRoutes ?? []).filter(sr => isSubRouteVisible(sr, perms));
                   return (
                     <div key={mod.id}>
                       <Link
-                        href={mod.primaryRoute}
+                        href={getModuleLandingHref(mod, perms)}
                         onClick={() => setDrawerOpen(false)}
                         className="flex items-center gap-3 px-5 py-3.5 no-underline font-sans text-[15px] font-medium"
                         style={{

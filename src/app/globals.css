@@ -145,6 +145,11 @@ h1, h2, h3, h4, h5 {
   box-shadow: 1px 0 2px rgba(60,64,67,.06);
 }
 
+/* When no module is active, SubNav is not rendered — slide the sidebar up to sit under the header. */
+.sidenav.sidenav--no-subnav {
+  top: 64px;
+}
+
 .sidenav:hover {
   width: 240px;
   box-shadow: 2px 0 8px rgba(60,64,67,.15);

@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useUser } from '@/lib/UserContext';
-import { localized } from '@/lib/modules';
+import { localized, getModuleLandingHref } from '@/lib/modules';
 
 const ClipboardListIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -57,7 +57,11 @@ const ICON_MAP: Record<string, () => JSX.Element> = {
   LifeBuoy: LifeBuoyIcon,
 };
 
-export default function SideNav() {
+interface SideNavProps {
+  hasSubNav?: boolean;
+}
+
+export default function SideNav({ hasSubNav = true }: SideNavProps) {
   const pathname = usePathname();
   const { lang, t } = useLanguage();
   const { user, modules, perms } = useUser();
@@ -73,7 +77,7 @@ export default function SideNav() {
       : null;
 
   return (
-    <aside className="sidenav">
+    <aside className={`sidenav${hasSubNav ? '' : ' sidenav--no-subnav'}`}>
       <nav className="flex-1 py-2 flex flex-col gap-0.5">
         {visibleModules.map(mod => {
           const IconComp = ICON_MAP[mod.icon] ?? ClipboardListIcon;
@@ -82,7 +86,7 @@ export default function SideNav() {
           return (
             <div key={mod.id}>
               <Link
-                href={mod.primaryRoute}
+                href={getModuleLandingHref(mod, perms)}
                 title={label}
                 className="flex items-center gap-3 py-3 ps-5 no-underline rounded-e-lg overflow-hidden whitespace-nowrap transition-[background,color,border-color] duration-150"
                 style={{
